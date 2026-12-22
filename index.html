@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>My courses</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318212f'/%3E%3Crect x='7' y='8' width='18' height='4' rx='1.5' fill='%2386abff'/%3E%3Crect x='7' y='14' width='18' height='4' rx='1.5' fill='%235cc4b8'/%3E%3Crect x='7' y='20' width='18' height='4' rx='1.5' fill='%23e39a86'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#18212f;--muted:#566173;--line:#d8dee6;--focus:#2457c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--panel:#18202a;--ink:#e6ebf2;--muted:#9eabbd;--line:#2b3644;--focus:#86abff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:1.6rem;line-height:1.2;margin:0}
+h2{font-size:1rem;margin:32px 0 8px}
+p{margin:4px 0 0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+ul{list-style:none;margin:18px 0 0;padding:0}
+
+/* one row per course: the whole row is the link */
+.course{display:grid;grid-template-columns:84px 1fr auto;align-items:stretch;min-height:76px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.course:hover{border-color:var(--c)}
+.course:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.code{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--c);color:#fff;line-height:1.1}
+.code span{font-size:.8rem;font-weight:600}
+.code b{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.info{padding:11px 14px;min-width:0;align-self:center}
+.info strong{display:block;line-height:1.3}
+.tag{font-size:.875rem;font-weight:600;color:var(--ink)}
+.key{align-self:center;margin-right:16px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;color:var(--muted);font-size:.9rem;font-weight:600}
+.keys{display:none}
+.key{display:none}
+@media (hover:hover) and (pointer:fine){.keys{display:block}.key{display:grid}}
+
+.waiting{margin:0;border-top:1px solid var(--line)}
+.waiting li{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.waiting b{flex:none;width:76px}
+@media (max-width:420px){.course{grid-template-columns:72px 1fr auto}.code b{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>My courses</h1>
+  <p class="muted keys" id="keys"></p>
+  <ul id="online"></ul>
+  <section id="waitingBox" hidden>
+    <h2>Not online yet</h2>
+    <ul class="waiting" id="waiting"></ul>
+  </section>
+  <p class="muted small" style="margin-top:24px">Your answers are saved separately on each phone or computer, so the counts can differ between them.</p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+   YOUR COURSES. This list is the only part you need to edit.
+   To put a course online: publish its site, then fill in its url.
+   To add a course: copy a line and change it.
+   progress is the name of a reader further down (optional).
+------------------------------------------------------------------- */
+var SITE = 'https://sonsoriissah.github.io/';
+var COURSES = [
+  { code: 'CSM 265',  name: 'Computing Ethics, Law and Professional Practice', color: '#0f6b63', url: SITE + 'csm265-tutor/',            progress: 'csm265' },
+  { code: 'CSM 273',  name: 'Linear and Numerical Algebra',                    color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', progress: 'csm273' },
+  { code: 'CSM 281',  name: 'Object-Oriented Programming with Java',           color: '#2457c5', url: SITE + 'csm281-tutor/',            progress: 'csm281' },
+  { code: 'CSM 297',  name: 'Database Concepts and Technologies I',            color: '#8a4b08', url: SITE + 'csm297-midsem-kit/',       progress: 'csm297' },
+  { code: 'ENGL 263', name: 'Literature',                                      color: '#9c2f45', url: SITE + 'engl263-literature-quiz/', progress: 'engl263' },
+  { code: 'CSM 251',  name: 'Introductory Electronics',                        color: '#4a5568', url: '', progress: 'csm251' },
+  { code: 'CSM 255',  name: 'Open-Source Operating Systems',                   color: '#2f6b2f', url: '', progress: 'csm255' },
+  { code: 'CSM 291',  name: 'Object-Oriented Systems Analysis and Design',     color: '#a03c78', url: '' }
+];
+
+/* ------------------------------------------------------------------
+   Progress. All the course sites share one web address, so this page
+   can read what they save in the browser. It only reads, never writes.
+   Each reader returns { n: questions answered, right: how many right }.
+------------------------------------------------------------------- */
+function saved(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+function tally(answers, isRight) {
+  var ids = Object.keys(answers || {});
+  return { n: ids.length, right: isRight ? ids.filter(function (id) { return isRight(answers[id]); }).length : null };
+}
+var PROGRESS = {
+  csm251: function () { return tally(saved('csm251-tutor-v1').ans, function (a) { return a.ok; }); },
+  csm255: function () { return tally(saved('csm255-v1').q, function (a) { return a.last === 1; }); },
+  csm265: function () { return tally(saved('csm265-tutor-v1').mcq, function (a) { return a.last; }); },
+  csm273: function () { return tally(saved('csm273-progress-v1').tries, function (a) { return a === 1; }); },
+  csm281: function () { return tally(saved('csm281').ans, function (a) { return a.ok; }); },
+  csm297: function () { return tally(saved('csm297-midsem-kit-v1').stats, function (a) { return a.last === 1; }); },
+  // The literature quiz saves which option was picked, not whether it was right.
+  engl263: function () {
+    return { right: null, n: ['engl263-quiz-v1', 'engl263-exercise-v1', 'engl263-midsem-v1'].reduce(function (sum, key) { return sum + tally(saved(key).answers).n; }, 0) };
+  }
+};
+function progressText(course) {
+  var p;
+  try { p = PROGRESS[course.progress](); } catch (e) { return ''; }
+  if (!p.n) return 'No questions answered yet';
+  return p.n + (p.n === 1 ? ' question' : ' questions') + ' answered' + (p.right === null ? '' : ', ' + Math.round(100 * p.right / p.n) + '% right');
+}
+
+/* ---------- page ---------- */
+var LAST = 'course-dashboard-last';
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function $(id) { return document.getElementById(id); }
+var online = COURSES.filter(function (c) { return c.url; });
+
+function draw() {
+  var last = null; try { last = localStorage.getItem(LAST); } catch (e) { }
+  $('online').replaceChildren.apply($('online'), online.map(function (c, i) {
+    var li = el('li'), a = el('a', 'course'), code = el('span', 'code'), info = el('span', 'info'), part = c.code.split(' ');
+    a.href = c.url;
+    a.style.setProperty('--c', c.color);
+    a.addEventListener('click', function () { try { localStorage.setItem(LAST, c.code); } catch (e) { } });
+    code.append(el('span', '', part[0]), ' ', el('b', '', part[1]));
+    info.append(el('strong', '', c.name), el('span', 'muted small', progressText(c)));
+    if (c.code === last) info.append(el('span', 'muted small', ' · '), el('span', 'tag', 'Last opened from here'));
+    a.append(code, info);
+    if (i < 9) { var k = el('span', 'key', String(i + 1)); k.setAttribute('aria-hidden', 'true'); a.append(k); }
+    li.append(a);
+    return li;
+  }));
+}
+
+var waiting = COURSES.filter(function (c) { return !c.url; });
+$('waitingBox').hidden = !waiting.length;
+waiting.forEach(function (c) { var li = el('li'); li.append(el('b', '', c.code), el('span', 'muted', c.name)); $('waiting').append(li); });
+$('keys').textContent = 'Click a course, or press its number.';
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  var link = /^[1-9]$/.test(e.key) && document.querySelectorAll('.course')[e.key - 1];
+  if (link) link.click();
+});
+// Redraw when you come back with the Back button, so the counts are fresh.
+window.addEventListener('pageshow', draw);
+draw();
+</script>
+</body>
+</html>
