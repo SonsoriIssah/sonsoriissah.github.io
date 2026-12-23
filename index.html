@@ -51,7 +51,7 @@ ul{list-style:none;margin:18px 0 0;padding:0}
     <h2>Not online yet</h2>
     <ul class="waiting" id="waiting"></ul>
   </section>
-  <p class="muted small" style="margin-top:24px">Your answers are saved separately on each phone or computer, so the counts can differ between them.</p>
+  <p class="muted small" id="note" style="margin-top:24px">Your answers are saved separately on each phone or computer, so the counts can differ between them.</p>
   <noscript><p>This page needs JavaScript.</p></noscript>
 </main>
 
@@ -60,18 +60,28 @@ ul{list-style:none;margin:18px 0 0;padding:0}
    YOUR COURSES. This list is the only part you need to edit.
    To put a course online: publish its site, then fill in its url.
    To add a course: copy a line and change it.
+   local is the course's folder on this computer, inside CS2. It is used
+   when this page is opened from the folder instead of the internet.
    progress is the name of a reader further down (optional).
 ------------------------------------------------------------------- */
 var SITE = 'https://sonsoriissah.github.io/';
 var COURSES = [
-  { code: 'CSM 265',  name: 'Computing Ethics, Law and Professional Practice', color: '#0f6b63', url: SITE + 'csm265-tutor/',            progress: 'csm265' },
-  { code: 'CSM 273',  name: 'Linear and Numerical Algebra',                    color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', progress: 'csm273' },
-  { code: 'CSM 281',  name: 'Object-Oriented Programming with Java',           color: '#2457c5', url: SITE + 'csm281-tutor/',            progress: 'csm281' },
-  { code: 'CSM 297',  name: 'Database Concepts and Technologies I',            color: '#8a4b08', url: SITE + 'csm297-midsem-kit/',       progress: 'csm297' },
-  { code: 'ENGL 263', name: 'Literature',                                      color: '#9c2f45', url: SITE + 'engl263-literature-quiz/', progress: 'engl263' },
-  { code: 'CSM 251',  name: 'Introductory Electronics',                        color: '#4a5568', url: SITE + 'csm251-tutor/', progress: 'csm251' },
-  { code: 'CSM 255',  name: 'Open-Source Operating Systems',                   color: '#2f6b2f', url: SITE + 'csm255-tutor/', progress: 'csm255' },
-  { code: 'CSM 291',  name: 'Object-Oriented Systems Analysis and Design',     color: '#a03c78', url: '' }
+  { code: 'CSM 265',  name: 'Computing Ethics, Law and Professional Practice', color: '#0f6b63', url: SITE + 'csm265-tutor/',            progress: 'csm265',
+    local: 'Computing ethics/csm265-tutor/' },
+  { code: 'CSM 273',  name: 'Linear and Numerical Algebra',                    color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', progress: 'csm273',
+    local: 'Algebra/CSM 273 Linear Algebra Past Papers/study-platform/' },
+  { code: 'CSM 281',  name: 'Object-Oriented Programming with Java',           color: '#2457c5', url: SITE + 'csm281-tutor/',            progress: 'csm281',
+    local: 'Java/csm281-tutor/' },
+  { code: 'CSM 297',  name: 'Database Concepts and Technologies I',            color: '#8a4b08', url: SITE + 'csm297-midsem-kit/',       progress: 'csm297',
+    local: 'Databases/csm297-midsem-kit/' },
+  { code: 'ENGL 263', name: 'Literature',                                      color: '#9c2f45', url: SITE + 'engl263-literature-quiz/', progress: 'engl263',
+    local: 'Algebra/CSM 273 Linear Algebra Past Papers/ENGL263-Literature-Quiz/' },
+  { code: 'CSM 251',  name: 'Introductory Electronics',                        color: '#4a5568', url: SITE + 'csm251-tutor/', progress: 'csm251',
+    local: 'Electronics/CSM 251 Tutor/' },
+  { code: 'CSM 255',  name: 'Open-Source Operating Systems',                   color: '#2f6b2f', url: SITE + 'csm255-tutor/', progress: 'csm255',
+    local: 'Open Source/study-platform/' },
+  { code: 'CSM 291',  name: 'Object-Oriented Systems Analysis and Design',     color: '#a03c78', url: '', progress: 'csm291',
+    local: 'System Analysis/csm291-tutor/' }
 ];
 
 /* ------------------------------------------------------------------
@@ -91,6 +101,7 @@ var PROGRESS = {
   csm273: function () { return tally(saved('csm273-progress-v1').tries, function (a) { return a === 1; }); },
   csm281: function () { return tally(saved('csm281').ans, function (a) { return a.ok; }); },
   csm297: function () { return tally(saved('csm297-midsem-kit-v1').stats, function (a) { return a.last === 1; }); },
+  csm291: function () { return tally(saved('csm291-v1').answers, function (a) { return a.ok; }); },
   // The literature quiz saves which option was picked, not whether it was right.
   engl263: function () {
     return { right: null, n: ['engl263-quiz-v1', 'engl263-exercise-v1', 'engl263-midsem-v1'].reduce(function (sum, key) { return sum + tally(saved(key).answers).n; }, 0) };
@@ -107,17 +118,20 @@ function progressText(course) {
 var LAST = 'course-dashboard-last';
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 function $(id) { return document.getElementById(id); }
-var online = COURSES.filter(function (c) { return c.url; });
+var LOCAL = location.protocol === 'file:';   // opened from the folder, not from the website
+function address(c) { return LOCAL && c.local ? '../' + encodeURI(c.local) + 'index.html' : c.url; }
+var online = COURSES.filter(address);
 
 function draw() {
   var last = null; try { last = localStorage.getItem(LAST); } catch (e) { }
   $('online').replaceChildren.apply($('online'), online.map(function (c, i) {
     var li = el('li'), a = el('a', 'course'), code = el('span', 'code'), info = el('span', 'info'), part = c.code.split(' ');
-    a.href = c.url;
+    a.href = address(c);
     a.style.setProperty('--c', c.color);
     a.addEventListener('click', function () { try { localStorage.setItem(LAST, c.code); } catch (e) { } });
     code.append(el('span', '', part[0]), ' ', el('b', '', part[1]));
     info.append(el('strong', '', c.name), el('span', 'muted small', progressText(c)));
+    if (LOCAL && !c.url) info.append(el('span', 'muted small', ' · Not online yet'));
     if (c.code === last) info.append(el('span', 'muted small', ' · '), el('span', 'tag', 'Last opened from here'));
     a.append(code, info);
     if (i < 9) { var k = el('span', 'key', String(i + 1)); k.setAttribute('aria-hidden', 'true'); a.append(k); }
@@ -126,9 +140,10 @@ function draw() {
   }));
 }
 
-var waiting = COURSES.filter(function (c) { return !c.url; });
+var waiting = COURSES.filter(function (c) { return !address(c); });
 $('waitingBox').hidden = !waiting.length;
 waiting.forEach(function (c) { var li = el('li'); li.append(el('b', '', c.code), el('span', 'muted', c.name)); $('waiting').append(li); });
+if (LOCAL) $('note').textContent = 'These are the copies on this computer. Answers you give here are saved separately from the online sites.';
 $('keys').textContent = 'Click a course, or press its number.';
 
 document.addEventListener('keydown', function (e) {
