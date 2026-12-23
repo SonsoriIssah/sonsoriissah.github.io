@@ -72,8 +72,8 @@ var COURSES = [
     local: 'Algebra/CSM 273 Linear Algebra Past Papers/study-platform/' },
   { code: 'CSM 281',  name: 'Object-Oriented Programming with Java',           color: '#2457c5', url: SITE + 'csm281-tutor/',            progress: 'csm281',
     local: 'Java/csm281-tutor/' },
-  { code: 'CSM 297',  name: 'Database Concepts and Technologies I',            color: '#8a4b08', url: SITE + 'csm297-midsem-kit/',       progress: 'csm297',
-    local: 'Databases/csm297-midsem-kit/' },
+  { code: 'CSM 297',  name: 'Database Concepts and Technologies I',            color: '#8a4b08', url: SITE + 'csm297-tutor/',            progress: 'csm297',
+    local: 'Databases/csm297-tutor/' },
   { code: 'ENGL 263', name: 'Literature',                                      color: '#9c2f45', url: SITE + 'engl263-literature-quiz/', progress: 'engl263',
     local: 'Algebra/CSM 273 Linear Algebra Past Papers/ENGL263-Literature-Quiz/' },
   { code: 'CSM 251',  name: 'Introductory Electronics',                        color: '#4a5568', url: SITE + 'csm251-tutor/', progress: 'csm251',
@@ -100,7 +100,7 @@ var PROGRESS = {
   csm265: function () { return tally(saved('csm265-tutor-v1').mcq, function (a) { return a.last; }); },
   csm273: function () { return tally(saved('csm273-progress-v1').tries, function (a) { return a === 1; }); },
   csm281: function () { return tally(saved('csm281').ans, function (a) { return a.ok; }); },
-  csm297: function () { return tally(saved('csm297-midsem-kit-v1').stats, function (a) { return a.last === 1; }); },
+  csm297: function () { return tally(saved('csm297-tutor-v1').ans, function (a) { return a.ok === 1; }); },
   csm291: function () { return tally(saved('csm291-v1').answers, function (a) { return a.ok; }); },
   // The literature quiz saves which option was picked, not whether it was right.
   engl263: function () {
