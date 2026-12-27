@@ -8,8 +8,8 @@
 <title>Study plan</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318212f'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%235cc4b8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f4f6f8;--panel:#fff;--ink:#18212f;--muted:#566173;--line:#d8dee6;--focus:#2457c5;--ok:#1d6b45;--warnbg:#fff4dc;--warnline:#e3c37a}
-@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--panel:#18202a;--ink:#e6ebf2;--muted:#9eabbd;--line:#2b3644;--focus:#86abff;--ok:#7fd3a6;--warnbg:#2c2614;--warnline:#66562a}}
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#18212f;--muted:#566173;--line:#d8dee6;--focus:#2457c5;--ok:#1d6b45;--warnbg:#fff4dc;--warnline:#e3c37a;--goodbg:#e4f3ea;--goodline:#9fcdb3;--track:#d3def5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--panel:#18202a;--ink:#e6ebf2;--muted:#9eabbd;--line:#2b3644;--focus:#86abff;--ok:#7fd3a6;--warnbg:#2c2614;--warnline:#66562a;--goodbg:#152a20;--goodline:#2f5c45;--track:#26344f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
@@ -23,7 +23,9 @@ a{color:var(--focus)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 button,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button:hover,.btn:hover{border-color:var(--muted)}
-.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:14px}
+.warn,.good{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:14px}
+.good{background:var(--goodbg);border-color:var(--goodline)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 
 /* the week: one button per day */
 .week{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:stretch;margin-top:18px}
@@ -57,14 +59,44 @@ button:hover,.btn:hover{border-color:var(--muted)}
 .step ul{margin:4px 0 0;padding-left:20px}
 .step li{margin:7px 0}
 .step li::marker{color:var(--muted)}
-.body>button{margin-top:16px;font-weight:600}
-.body>button.go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.body button{font-weight:600}
+.body>button{margin-top:10px}
+.body .go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.body>.row{margin:12px 0 4px}
+.how{margin-top:16px}
+.mark{font-size:.875rem;color:var(--muted);white-space:nowrap}
+.mark.ok{color:var(--ok);font-weight:600}
 .missed{padding:12px 16px}
+
+/* time studied: one row per day */
+.meter{display:block;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--focus)}
+.times{margin:10px 0 0;padding:0;list-style:none}
+.times li{display:grid;grid-template-columns:62px 1fr 150px;gap:12px;align-items:center;padding:5px 0}
+.times li>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.log{margin-top:10px}
+.log summary{padding:10px 0;cursor:pointer}
+.log ul{margin:0;padding:0;list-style:none}
+.log li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+
+/* the running clock, always at the bottom of the screen */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:728px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.bar p{margin:0;flex:1 1 240px;min-width:0}
+.bar .now{flex-wrap:nowrap}
+.bar .now p{flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .now button{flex:none}
+.bar b{font-variant-numeric:tabular-nums}
+.bar button{background:none;border-color:currentColor;font-weight:600}
+.bar .row{margin:0}
+.timing main{padding-bottom:190px}
+html:has(.timing){scroll-padding-bottom:110px}
 
 /* every lesson, by course */
 .all details{border-bottom:1px solid var(--line)}
 .all summary{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 0;cursor:pointer}
 .all summary::before{content:none}
+.all summary .meter{grid-column:1/-1}
 .all label{display:flex;gap:10px;padding:8px 0;cursor:pointer}
 .all input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--focus)}
 .all label .small{margin-left:auto;white-space:nowrap}
@@ -72,6 +104,7 @@ button:hover,.btn:hover{border-color:var(--muted)}
 @media (max-width:520px){
   .week{gap:4px}.days{gap:3px}.week>button{padding:0 7px}.day span{font-size:.75rem}
   .block summary{grid-template-columns:72px 1fr auto}.code b{font-size:1.35rem}
+  .times li{grid-template-columns:52px 1fr 128px;gap:8px}
   .state{margin-right:12px}.step{grid-template-columns:52px 1fr;gap:0 8px}.body{padding:4px 14px 16px}
 }
 </style>
@@ -83,12 +116,14 @@ button:hover,.btn:hover{border-color:var(--muted)}
   <div id="alert"></div>
   <div class="week"><button id="prev" aria-label="Previous week">‹</button><div class="days" id="days"></div><button id="next" aria-label="Next week">›</button></div>
   <section id="day" aria-live="polite"></section>
+  <section id="progress"></section>
   <section class="all"><h2>All lessons</h2>
     <p class="muted small">Already know something, or did extra? Tick it here and the plan moves everything after it forward.</p>
     <div id="all"></div></section>
-  <p class="muted small" id="note" style="margin-top:24px">Ticks are saved on this phone or computer only.</p>
+  <p class="muted small" id="note" style="margin-top:24px">Ticks and study times are saved on this phone or computer only.</p>
   <noscript><p>This page needs JavaScript.</p></noscript>
 </main>
+<div class="bar" id="bar" role="region" aria-label="Study timer" hidden></div>
 
 <script>
 /* ------------------------------------------------------------------
@@ -114,7 +149,7 @@ var WEEK = {
 ------------------------------------------------------------------- */
 var SITE = 'https://sonsoriissah.github.io/';
 var COURSES = {
-  alg:   { code: 'CSM 273',  name: 'Algebra',          color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', local: 'Algebra/CSM 273 Linear Algebra Past Papers/study-platform/' },
+  alg:   { code: 'CSM 273',  name: 'Algebra',          color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', local: 'Algebra/CSM 273 Linear Algebra Past Papers/study-platform/', locked: 'Open this stage now' },
   java:  { code: 'CSM 281',  name: 'Java',             color: '#2457c5', url: SITE + 'csm281-tutor/',                local: 'Java/csm281-tutor/' },
   sad:   { code: 'CSM 291',  name: 'Systems Analysis', color: '#a03c78', url: SITE + 'csm291-tutor/',                local: 'System Analysis/csm291-tutor/', locked: 'Open this stage early' },
   elec:  { code: 'CSM 251',  name: 'Electronics',      color: '#4a5568', url: SITE + 'csm251-tutor/',                local: 'Electronics/CSM 251 Tutor/' },
@@ -131,38 +166,41 @@ var COURSES = {
    cover            : points to learn when the course site has no lesson yet
    check            : what you can do, without notes, when the lesson is finished
    revise: true     : a revision block for the last week
+   A lesson ticks itself when its tests are passed (see WHAT YOU PASSED below). A third
+   value in a link says which test it is, for sites where the address does not say it:
+   Algebra: the id of the checklist stage. Literature: the quiz and its question numbers.
 ------------------------------------------------------------------- */
 var LESSONS = {
   alg: [
     { id: 'a1', title: 'Vectors', learn: [['Vectors, angles and independence', '#/topic/vectors'], ['Lecture videos and slides', 'file:Algebra/1. Vectors/']],
-      practise: ['The past questions listed on the lesson page', ['Timed drill: the angle between two vectors', '#/drill/angle']],
+      practise: ['The past questions listed on the lesson page', ['Timed drill: the angle between two vectors', '#/drill/angle'], ['Stage test: Angle between two vectors', '#/checklist', 'v-ang3']],
       check: 'Find the length of a vector and the angle between two vectors, and say whether a set is orthonormal.' },
     { id: 'a2', title: 'Matrix basics and special matrices', learn: [['Matrix basics', '#/topic/basics'], ['Special matrices', '#/topic/special'], ['Lecture videos', 'file:Algebra/2. Matrix/']],
       practise: ['The past questions listed on both lesson pages'],
       check: 'Multiply a 2×3 matrix by a 3×2 matrix by hand, and give one example each of a symmetric and an orthogonal matrix.' },
     { id: 'a3', title: 'Linear systems: Gaussian and Gauss–Jordan', learn: [['Linear systems', '#/topic/systems'], ['Build Gaussian elimination step by step', '#/build/gauss'], ['Lecture videos and slides', 'file:Algebra/3. System of Equations/']],
-      practise: [['Drill: Gaussian elimination', '#/drill/gauss'], ['Drill: Gauss–Jordan', '#/drill/gj']],
+      practise: [['Drill: Gaussian elimination', '#/drill/gauss'], ['Drill: Gauss–Jordan', '#/drill/gj'], ['Stage test: Naive Gaussian elimination, 3×3', '#/checklist', 'g-n3'], ['Stage test: Gaussian elimination with pivoting, 4×4', '#/checklist', 'g-p4'], ['Stage test: Gauss–Jordan, 3×3', '#/checklist', 'gj3']],
       check: 'Solve a 3×3 system by elimination, then put your answer back into the first equations to prove it is right.' },
     { id: 'a4', title: 'LU decomposition: elimination and Doolittle', learn: [['LU decomposition (stop before Crout)', '#/topic/lu'], ['Build an LU decomposition step by step', '#/build/lu'], ['Lecture videos and slides', 'file:Algebra/4. Decomposition Method 1/']],
-      practise: [['Drill: LU decomposition', '#/drill/lu']],
+      practise: [['Drill: LU decomposition', '#/drill/lu'], ['Stage test: LU without pivoting, 3×3', '#/checklist', 'lu-n3'], ['Stage test: LU without pivoting, 4×4', '#/checklist', 'lu-n4']],
       check: 'Split a 3×3 matrix into L and U, then use them to solve Ax = b.' },
     { id: 'a5', title: 'Crout and PLU (with row swaps)', learn: [['LU decomposition: Crout and PLU', '#/topic/lu'], ['Build Crout step by step', '#/build/crout']],
-      practise: [['Drill: Crout', '#/drill/crout'], ['Drill: LU with pivoting', '#/drill/lu'], ['8 key objectives on LU', '#/likely']],
+      practise: [['Drill: Crout', '#/drill/crout'], ['Drill: LU with pivoting', '#/drill/lu'], ['8 key objectives on LU', '#/likely'], ['Stage test: Crout, 4×4', '#/checklist', 'e-cr4'], ['Stage test: LU with pivoting, 4×4', '#/checklist', 'lu-p4']],
       check: 'Do one Crout and one PLU, and say which matrix has 1s on its diagonal in Doolittle and in Crout.' },
     { id: 'a6', title: 'Determinants, inverses and the pseudoinverse', learn: [['Determinants and inverses', '#/topic/det'], ['Lecture videos and slides', 'file:Algebra/4. Determinants and Inverse/']],
-      practise: [['Drill: determinant', '#/drill/det'], ['Drill: Cramer’s rule', '#/drill/cramer'], ['Drill: inverse', '#/drill/inverse'], ['Drill: pseudoinverse', '#/drill/pinv']],
+      practise: [['Drill: determinant', '#/drill/det'], ['Drill: Cramer’s rule', '#/drill/cramer'], ['Drill: inverse', '#/drill/inverse'], ['Drill: pseudoinverse', '#/drill/pinv'], ['Stage test: Determinant, 3×3', '#/checklist', 'e-det3'], ['Stage test: Cramer’s rule, 3×3', '#/checklist', 'e-cr3'], ['Stage test: Inverse, 3×3', '#/checklist', 'e-inv3'], ['Stage test: Pseudoinverse of a tall matrix', '#/checklist', 'e-pt']],
       check: 'Find a 3×3 determinant and inverse by hand, and check that A times its inverse gives I.' },
     { id: 'a7', title: 'Cholesky', learn: [['Decomposition 2 (the Cholesky part)', '#/topic/qr'], ['Build Cholesky step by step', '#/build/cholesky'], ['Lecture slides', 'file:Algebra/5. Decomposition Method 2/']],
-      practise: [['Drill: Cholesky', '#/drill/cholesky']],
+      practise: [['Drill: Cholesky', '#/drill/cholesky'], ['Stage test: Cholesky, 4×4', '#/checklist', 'e-ch4']],
       check: 'Do one 3×3 Cholesky, and say which matrices the method works for.' },
     { id: 'a8', title: 'Gram–Schmidt QR and SVD', learn: [['Decomposition 2 (QR and SVD)', '#/topic/qr'], ['Build a QR decomposition step by step', '#/build/qr']],
-      practise: [['Drill: QR', '#/drill/qr'], ['Drill: SVD', '#/drill/svd']],
+      practise: [['Drill: QR', '#/drill/qr'], ['Drill: SVD', '#/drill/svd'], ['Stage test: Gram–Schmidt QR, 3×3', '#/checklist', 'qr3'], ['Stage test: SVD of a 2×2 matrix', '#/checklist', 'svd2']],
       check: 'Turn three vectors into an orthonormal set, write A = QR, and check that QᵀQ = I.' },
     { id: 'a9', title: 'Iterative methods: Jacobi, Gauss–Seidel, SOR', learn: [['Iterative methods', '#/topic/iter'], ['Lecture videos and slides', 'file:Algebra/6. IterativeMethods/']],
-      practise: [['Drill: Jacobi', '#/drill/jacobi'], ['Drill: Gauss–Seidel', '#/drill/gs'], ['Drill: SOR', '#/drill/sor']],
+      practise: [['Drill: Jacobi', '#/drill/jacobi'], ['Drill: Gauss–Seidel', '#/drill/gs'], ['Drill: SOR', '#/drill/sor'], ['Stage test: Jacobi, 3×3', '#/checklist', 'e-j3'], ['Stage test: Gauss–Seidel, 4×4', '#/checklist', 'e-gs4'], ['Stage test: SOR, 3×3', '#/checklist', 'e-sor3']],
       check: 'Do three rounds of Jacobi and of Gauss–Seidel on the same system, and explain why the numbers differ.' },
     { id: 'a10', title: 'Eigenvalues and eigenvectors', learn: [['Eigenvalues and eigenvectors', '#/topic/eigen'], ['Lecture videos and slides', 'file:Algebra/8. Eigenvalues and Eigenvectors/']],
-      practise: [['Drill: 2×2', '#/drill/eig2'], ['Drill: 3×3', '#/drill/eig3'], ['Drill: 4×4', '#/drill/eig4']],
+      practise: [['Drill: 2×2', '#/drill/eig2'], ['Drill: 3×3', '#/drill/eig3'], ['Drill: 4×4', '#/drill/eig4'], ['Stage test: Eigen 2×2', '#/checklist', 'e-eig2'], ['Stage test: Eigen 3×3', '#/checklist', 'e-eig3']],
       check: 'Find the eigenvalues and eigenvectors of a 3×3 matrix, and use the trace to check the eigenvalues.' },
     { id: 'ar1', revise: true, title: 'The long computation questions', practise: ['One of each by hand, against the clock:', ['LU and PLU', '#/drill/lu'], ['Cholesky', '#/drill/cholesky'], ['QR', '#/drill/qr'], ['Gauss–Seidel', '#/drill/gs'], ['4×4 eigenvalues', '#/drill/eig4']],
       check: 'You know which of the five takes you longest. Practise that one first next time.' },
@@ -321,15 +359,15 @@ var LESSONS = {
     { id: 'hr1', revise: true, title: 'Short mock, and the table of laws', practise: [['Sit the short mock (35 minutes)', '#/mock'], ['Table of laws', '#/law'], ['Questions you missed', '#/quiz/weak']], check: 'Cover the table of laws and say what each Act is for.' }
   ],
   lit: [
-    { id: 'p1', title: 'What poetry is, and poetic devices', learn: ['Your class handout on literature and poetry'], practise: [['Sample Questions: do “Intro to Poetry” and “Poetic Devices”', '#sample']],
+    { id: 'p1', title: 'What poetry is, and poetic devices', learn: ['Your class handout on literature and poetry'], practise: [['Sample Questions: do “Intro to Poetry” and “Poetic Devices”', '#sample', 'sample:1-10,54-60']],
       check: 'Define metaphor, simile, personification, rhyme scheme and stanza, with an example of each.' },
-    { id: 'p2', title: 'Father Gilligan (Yeats) and Requiescat (Arnold)', learn: ['Read each poem twice, once out loud'], practise: [['Class Exercise: do these two poems', '#exercise'], ['Sample Questions: do these two poems', '#sample']],
+    { id: 'p2', title: 'Father Gilligan (Yeats) and Requiescat (Arnold)', learn: ['Read each poem twice, once out loud'], practise: [['Class Exercise: do these two poems', '#exercise', 'exercise:16-25,36-45'], ['Sample Questions: do these two poems', '#sample', 'sample:11-34']],
       check: 'Say who each poem is about, its theme, and two devices with the line where each one appears.' },
-    { id: 'p3', title: 'Silver Casket (Millay) and The Road Not Taken (Frost)', learn: ['Read each poem twice, once out loud'], practise: [['Sample Questions: do these two poems', '#sample'], ['Class Exercise: do “Silver Casket”', '#exercise']],
+    { id: 'p3', title: 'Silver Casket (Millay) and The Road Not Taken (Frost)', learn: ['Read each poem twice, once out loud'], practise: [['Sample Questions: do these two poems', '#sample', 'sample:35-53'], ['Class Exercise: do “Silver Casket”', '#exercise', 'exercise:26-35']],
       check: 'Explain what the casket and the two roads stand for.' },
-    { id: 'p4', title: 'Be Patient with Life (Amenuvor), To His Coy Mistress (Marvell)', learn: ['Read each poem twice, once out loud'], practise: [['Mid-Sem Exam: do these two poems', '#midsem'], ['Class Exercise: do “Be Patient with Life”', '#exercise']],
+    { id: 'p4', title: 'Be Patient with Life (Amenuvor), To His Coy Mistress (Marvell)', learn: ['Read each poem twice, once out loud'], practise: [['Mid-Sem Exam: do these two poems', '#midsem', 'midsem:1-10,31-40'], ['Class Exercise: do “Be Patient with Life”', '#exercise', 'exercise:46-52']],
       check: 'Give the message of each poem in two sentences, and the tone of each.' },
-    { id: 'pr1', revise: true, title: 'The whole mid-sem paper', practise: [['Sit all 60 questions', '#midsem']], check: 'Retry only the ones you got wrong.' }
+    { id: 'pr1', revise: true, title: 'The whole mid-sem paper', practise: [['Sit all 60 questions', '#midsem', 'midsem:1-60']], check: 'Retry only the ones you got wrong.' }
   ]
 };
 
@@ -350,7 +388,141 @@ function now() { var m = /[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search); re
 /* ---------- what is ticked: { lesson id: the day it was ticked } ---------- */
 var KEY = 'study-plan-v1', done = {}, canSave = true;
 function load() { try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; } }
-function tick(id, on) { load(); if (on) done[id] = TODAY; else delete done[id]; try { localStorage.setItem(KEY, JSON.stringify(done)); canSave = true; } catch (e) { canSave = false; } }
+function tick(id, on, date) { load(); if (on) done[id] = date || TODAY; else delete done[id]; try { localStorage.setItem(KEY, JSON.stringify(done)); canSave = true; } catch (e) { canSave = false; } }
+
+/* ------------------------------------------------------------------
+   WHAT YOU PASSED. Each course site saves your results in this browser under its
+   own name, and all the sites share one web address, so this page can read them.
+   It only reads them, never writes. If a site changes how it saves, change its part here.
+   look(course, link) says what is saved about one link of a lesson:
+     null                                 nothing, so this page cannot know
+     { ok: true, say: 'passed' }          an exercise
+     { ok: true, say: 'passed', test: 1 } a test: the lesson ticks itself when all its tests are ok
+     on: the day it happened, for the sites that save it
+------------------------------------------------------------------- */
+var STORE = { alg: 'csm273-progress-v1', java: 'csm281', sad: 'csm291-v1', elec: 'csm251-tutor-v1', db: 'csm297-tutor-v1', linux: 'csm255-v1', eth: 'csm265-tutor-v1',
+  sample: 'engl263-quiz-v1', exercise: 'engl263-exercise-v1', midsem: 'engl263-midsem-v1' };
+// How many questions the Linux site has on each topic. That site calls a topic mastered at 80% right.
+var LINUX = { intro: 45, arch: 48, files: 54, shell: 65, users: 48, perms: 51, proc: 54, storage: 57, server: 64, net: 57, script: 52 };
+var SITES = {}, RAW = '';
+function raw() { try { return Object.keys(STORE).map(function (k) { return STORE[k]; }).concat(KEY, TKEY).map(function (k) { return localStorage.getItem(k); }).join('\n'); } catch (e) { return ''; } }
+function readSites() { RAW = raw(); Object.keys(STORE).forEach(function (k) { try { SITES[k] = JSON.parse(localStorage.getItem(STORE[k])) || {}; } catch (e) { SITES[k] = {}; } }); }
+function got(c, group, id) { var g = SITES[c][group]; return g && g[id]; }
+
+function look(c, x) {
+  if (typeof x === 'string') return null;
+  var m = /^#\/(\w+)\/?([\w-]*)/.exec(x[1]) || [], kind = m[1], id = m[2], r, n;
+  function six(r, ok, where) { return { test: 1, ok: !!ok, say: ok ? where + 'passed' : r && r.best !== undefined ? where + 'best ' + r.best + ' of 6, you need 5' : '' }; }
+  if (c === 'java' || c === 'db') {
+    if (kind === 'test') { r = got(c, 'stage', id); return six(r, r && r.passed, ''); }
+    if (kind === 'drill') { r = got(c, 'drill', id); return { ok: !!(r && (r.r || r.full)), say: r ? r.r || r.full ? 'done' : 'tried' : '' }; }
+    if (c === 'db' && kind === 'build') { r = got(c, 'built', id); return { ok: !!r, say: r ? 'done' : '' }; }
+  }
+  if (c === 'eth') {
+    if (kind === 'topic') { r = got(c, 'stage', id); return six(r, r && r.pass, 'test: '); }
+    if (kind === 'walk') { r = got(c, 'walks', id); return { ok: !!r, say: r ? 'done' : '' }; }
+  }
+  if (c === 'sad') {
+    if (kind === 'test') { r = got(c, 'stages', id); return { test: 1, ok: !!(r && r.passed), say: !r ? '' : r.passed ? 'passed' : r.best !== undefined ? 'best ' + Math.round(100 * r.best) + '%, you need 75%' : '' }; }
+    if (kind === 'walk') { r = got(c, 'walks', id); return { ok: !!r, say: r ? 'done' : '' }; }
+    if (kind === 'drill') { r = got(c, 'drills', id); return { ok: !!(r && r.best >= .75), say: r ? 'best ' + Math.round(100 * r.best) + '%' : '' }; }
+  }
+  if (c === 'elec' && kind === 'check') { r = got(c, 'ck', id); return { test: 1, ok: !!(r && r.pass), say: !r ? '' : r.pass ? 'passed' : 'best ' + r.best + ' of ' + r.total + ', you need ' + Math.ceil(.75 * r.total), on: r && r.t ? stamp(new Date(r.t)) : '' }; }
+  if (c === 'alg' && x[2]) { r = got(c, 'ck', x[2]); return { test: 1, ok: !!(r && r.passed), say: !r ? '' : r.passed ? 'passed' : r.tries ? 'tried, not passed yet' : '', on: r && r.passed || '' }; }
+  if (c === 'linux' && kind === 'practice' && LINUX[id]) {
+    r = Object.keys(SITES.linux.q || {}).filter(function (k) { return k.indexOf(id + '.') === 0; }).map(function (k) { return SITES.linux.q[k]; });
+    n = r.filter(function (q) { return q.last === 1; }).length; m = Math.ceil(.8 * LINUX[id]);
+    return { test: 1, ok: n >= m, say: r.length ? n + ' of ' + LINUX[id] + ' right' + (n < m ? ', you need ' + m : '') : '', on: r.length ? stamp(new Date(Math.max.apply(null, r.map(function (q) { return q.ts || 0; })))) : '' };
+  }
+  if (c === 'lit' && x[2]) {
+    r = x[2].split(':'); m = 0; n = 0;
+    r[1].split(',').forEach(function (p) { var a = p.split('-'), i; for (i = +a[0]; i <= +a[1]; i++) { m++; if (got(r[0], 'answers', i) !== undefined) n++; } });
+    return { test: 1, ok: n === m, say: n ? n === m ? 'all answered' : n + ' of ' + m + ' answered' : '' };
+  }
+  return null;
+}
+
+// The days on which you finished a mock exam. Java and Databases have a short and a long one; the plan asks for the long one.
+function mocks(c) {
+  var s = SITES[c], all = (c === 'alg' ? s.fms : s.mocks) || [];
+  if (c === 'java' || c === 'db') all = all.filter(function (m) { return /^long/.test(m.v); });
+  return all.map(function (m) {
+    var d = m.d || m.date || m.at, p;
+    if (/^\d{4}-\d\d-\d\d$/.test(d)) return d;
+    p = /^(\d+) (\w{3})\w* (\d{4})$/.exec(d);   // 27 Dec 2026
+    if (p) return p[3] + '-' + two(1 + MONTHS.map(function (n) { return n.slice(0, 3); }).indexOf(p[2])) + '-' + two(+p[1]);
+    return stamp(new Date(d));
+  });
+}
+
+// Is this lesson finished, as far as the course site can tell? tests: what has to be ok. ok: all of it is.
+function state(c, l) {
+  var links = (c === 'eth' && !l.revise ? l.learn : []).concat(l.practise), all = links.map(function (x) { return look(c, x); }), tests, last, on;
+  tests = all.filter(function (r) { return r && r.test; });
+  if (l.revise) {   // a mock counts when you sit it after your last lesson
+    last = LESSONS[c].filter(function (x) { return !x.revise; }).map(function (x) { return done[x.id] || '9'; }).sort().pop();
+    if (/#\/mock/.test(JSON.stringify(l.practise))) { on = mocks(c).filter(function (d) { return d >= last; }).sort()[0]; tests = [{ mock: 1, ok: !!on, on: on }]; }
+    else if (c !== 'lit') tests = [];
+    else if (last === '9') tests[0].ok = false;
+  } else if (!tests.length && all.every(Boolean)) tests = all;
+  on = tests.map(function (r) { return r.on || ''; }).sort();
+  return { tests: tests, passed: tests.filter(function (r) { return r.ok; }).length, ok: tests.length > 0 && tests.every(function (r) { return r.ok; }), on: on[0] ? on[on.length - 1] : '' };
+}
+
+/* ------------------------------------------------------------------
+   YOUR STUDY TIME, and the lessons that tick themselves.
+   T.run  : the clock that is on now { id: lesson, from: when it started, mins: length of the block, name }
+   T.log  : the times you studied { id, from, to }
+   T.went : the last day you opened a link of a lesson from this page { lesson: day }
+   T.ask  : lessons already passed when this page first looked. It asks about them once.
+   T.no   : lessons that must not tick themselves, because their tests were passed before
+------------------------------------------------------------------- */
+var TKEY = 'study-time-v1', T = {}, NEWS = [], NOTE = '', BY = {}, clockId;
+Object.keys(LESSONS).forEach(function (c) { LESSONS[c].forEach(function (l) { BY[l.id] = { c: c, l: l }; }); });
+function loadT() { try { T = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { T = {}; } T.log = T.log || []; T.went = T.went || {}; T.ask = T.ask || []; T.no = T.no || {}; }
+function saveT() { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { canSave = false; } }
+function nameOf(id) { return BY[id] ? COURSES[BY[id].c].name + ': ' + BY[id].l.title : 'A lesson that is no longer in the plan'; }
+
+function running() { return T.run ? Math.max(0, Date.now() - T.run.from) : 0; }
+function forgot() { return T.run && running() > (T.run.mins + 60) * 6e4; }   // an hour over the block: probably left on
+function spent(id) { return T.log.reduce(function (s, x) { return s + (x.id === id ? x.to - x.from : 0); }, T.run && T.run.id === id && !forgot() ? running() : 0); }
+function studied(d) { return T.log.reduce(function (s, x) { return s + (stamp(new Date(x.from)) === d ? x.to - x.from : 0); }, T.run && !forgot() && stamp(new Date(T.run.from)) === d ? running() : 0); }
+function time(ms) { return (hours(Math.round(ms / 6e4)) || '0 min').replace(/ /g, '\u00a0'); }
+function clock(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); }
+function startClock(id, mins) {
+  loadT(); if (forgot()) { draw(); $('bar').querySelector('button').focus(); return; }   // first say what to do with the old one
+  if (T.run) stopClock();
+  T.run = { id: id, from: Date.now(), mins: mins, name: nameOf(id) }; NOTE = ''; saveT();
+}
+function stopClock(ms) {
+  loadT(); var r = T.run; if (!r) return; if (ms === undefined) ms = running();
+  T.run = null; if (ms >= 6e4) T.log.push({ id: r.id, from: r.from, to: r.from + ms }); saveT();
+  NOTE = ms > 0 && ms < 6e4 ? 'That was less than a minute, so the time was not saved.' : '';
+}
+// Tick or untick a lesson by hand.
+function finish(id, on) {
+  loadT(); if (on) delete T.no[id]; else if (state(BY[id].c, BY[id].l).ok) T.no[id] = 1;
+  T.ask = T.ask.filter(function (x) { return x !== id; }); saveT();
+  if (on && T.run && T.run.id === id && !forgot()) stopClock();
+  NEWS = NEWS.filter(function (x) { return x !== id; }); tick(id, on);
+}
+// The day a lesson was finished: what the site saved, or the day you last worked on it from this page.
+function dayOf(id, on) {
+  var last = T.log.filter(function (x) { return x.id === id; }).pop(), d = on || T.run && T.run.id === id && stamp(new Date(T.run.from)) || last && stamp(new Date(last.from)) || T.went[id] || TODAY;
+  return d > TODAY ? TODAY : d;
+}
+// Tick the lessons whose tests are passed. Gives true if it ticked something.
+function check() {
+  if (/[?&]today=/.test(location.search)) return false;   // only looking at another day
+  var found = [];
+  Object.keys(BY).forEach(function (id) { var s; if (done[id] || T.no[id] || T.ask.indexOf(id) >= 0) return; s = state(BY[id].c, BY[id].l); if (s.ok) found.push({ id: id, on: s.on }); });
+  if (!T.seen) { T.seen = 1; T.ask = found.map(function (f) { return f.id; }); saveT(); return false; }
+  found.forEach(function (f) {
+    var d = dayOf(f.id, f.on); if (T.run && T.run.id === f.id && !forgot()) stopClock();
+    tick(f.id, true, d); NEWS.push(f.id);
+  });
+  return found.length > 0;
+}
 
 /* ------------------------------------------------------------------
    The plan. Days before today show what you ticked. From today on, each
@@ -393,10 +565,13 @@ function address(c, to) {
 }
 function list(c, items) {
   return el('ul', '', items.map(function (x) {
-    if (typeof x === 'string') return el('li', '', x);
-    var to = address(c, x[1]); if (!to) return el('li', '', [x[0] + ' ', el('span', 'muted small', '(only on your computer)')]);
-    var a = el('a', '', x[0]); a.href = to; return el('li', '', a);
+    var li = link(c, x), r = look(c, x); if (r && r.say) li.append(' ', el('span', 'mark' + (r.ok ? ' ok' : ''), (r.ok ? '✓ ' : '') + r.say)); return li;
   }));
+}
+function link(c, x) {
+  if (typeof x === 'string') return el('li', '', x);
+  var to = address(c, x[1]); if (!to) return el('li', '', [x[0] + ' ', el('span', 'muted small', '(only on your computer)')]);
+  var a = el('a', '', x[0]); a.href = to; return el('li', '', a);
 }
 function step(mins, title, kids) { return el('div', 'step', [el('span', '', mins + ' min'), el('div', '', [el('strong', '', title)].concat(kids || []))]); }
 
@@ -411,9 +586,9 @@ function steps(b, prev) {
   }
   half = (m - rest - 2 * edge) / 2;
   if (prev) out.push(step(edge, 'Remember', el('p', '', 'No notes: write down what you remember about “' + prev.title + '”. Then check it.')));
-  out.push(step(half + (prev ? 0 : edge), 'Learn', [l.gap ? el('p', 'muted', 'Your study site has no lesson for this yet, so use your class material.') : null, list(c, l.learn), COURSES[c].locked && JSON.stringify(l.learn).indexOf('#/topic/') > 0 ? el('p', 'muted small', 'If a lesson is not open yet, press “' + COURSES[c].locked + '”.') : null, l.cover ? el('p', '', 'Make sure you cover:') : null, l.cover ? list(c, l.cover) : null]));
+  out.push(step(half + (prev ? 0 : edge), 'Learn', [l.gap ? el('p', 'muted', 'Your study site has no lesson for this yet, so use your class material.') : null, list(c, l.learn), COURSES[c].locked && c !== 'alg' && JSON.stringify(l.learn).indexOf('#/topic/') > 0 ? el('p', 'muted small', 'If a lesson is not open yet, press “' + COURSES[c].locked + '”.') : null, l.cover ? el('p', '', 'Make sure you cover:') : null, l.cover ? list(c, l.cover) : null]));
   if (rest) out.push(step(rest, 'Break', el('p', 'muted', 'Stand up, leave the desk.')));
-  out.push(step(half, 'Practise', list(c, l.practise)));
+  out.push(step(half, 'Practise', [list(c, l.practise), JSON.stringify(l.practise).indexOf('#/checklist') > 0 ? el('p', 'muted small', 'The stage tests are on the checklist page. If a stage is locked, press “' + COURSES[c].locked + '”.') : null]));
   out.push(step(edge, 'Check yourself, without notes', el('p', '', l.check)));
   return out;
 }
@@ -426,12 +601,15 @@ function drawBlock(b, date, opened) {
   var is = !!done[l.id], box = el('details', 'block' + (is ? ' done' : '')), sum = el('summary'), body = el('div', 'body'), i = LESSONS[b.course].indexOf(l), btn;
   box.style.setProperty('--c', c.color); box.open = opened; box.dataset.id = l.id;
   sum.append(el('span', 'code', [el('span', '', part[0]), el('b', '', part[1])]),
-    el('span', 'info', [el('strong', '', l.title), el('span', 'muted small', c.name + (l.revise ? ' revision' : '') + (b.mins ? ' · ' + hours(b.mins) : ''))]),
+    el('span', 'info', [el('strong', '', l.title), el('span', 'muted small', c.name + (l.revise ? ' revision' : '') + (b.mins ? ' · ' + hours(b.mins) : '') + (spent(l.id) >= 6e4 ? ' · studied ' + time(spent(l.id)) : ''))]),
     el('span', 'state', is ? 'Done ✓' : opened ? '' : 'Open'));
+  if (!is) body.append(clockRow(l, b.mins || 120));
   steps(b, LESSONS[b.course][i - 1]).forEach(function (s) { body.append(s); });
-  btn = el('button', is ? '' : 'go', is ? 'Not done after all' : 'I finished this');
-  btn.addEventListener('click', function () { tick(l.id, !is); open = {}; draw(); var n = document.querySelector('#day details[open] summary') || document.querySelector('#day h2'); if (n) n.focus({ preventScroll: true }); });
+  if (!is) body.append(el('p', 'muted small how', how(b.course, l)));
+  btn = el('button', '', is ? 'Not done after all' : 'I finished this');
+  btn.addEventListener('click', function () { finish(l.id, !is); open = {}; draw(); var n = document.querySelector('#day details[open] summary') || document.querySelector('#day h2'); if (n) n.focus({ preventScroll: true }); });
   body.append(btn); box.append(sum, body);
+  body.addEventListener('click', function (e) { if (e.target.closest('a')) { loadT(); T.went[l.id] = TODAY; saveT(); } });
   box.addEventListener('toggle', function () { open[l.id] = box.open; if (!done[l.id]) sum.lastChild.textContent = box.open ? '' : 'Open'; });
   return box;
 }
@@ -440,7 +618,7 @@ function drawDay() {
   var h = el('h2', '', (shown === TODAY ? 'Today, ' : shown === add(TODAY, 1) ? 'Tomorrow, ' : '') + words(shown)); h.tabIndex = -1;
   var total = blocks.reduce(function (s, b) { return s + (b.mins || 0); }, 0), first = null, kids;
   real.forEach(function (b) { if (!first && !done[b.lesson.id]) first = b.lesson.id; });
-  kids = [h, el('p', 'muted', shown >= TODAY && real.length && n === real.length ? 'All ' + count(n, 'block') + ' done. Rest.' : hours(total) + ' in ' + count(blocks.length, 'block') + ', ' + n + ' done' + (shown === TODAY && n < real.length ? '. Start with the open one.' : '.'))];
+  kids = [h, el('p', 'muted', shown >= TODAY && real.length && n === real.length ? 'All ' + count(n, 'block') + ' done. Rest.' : hours(total) + ' in ' + count(blocks.length, 'block') + ', ' + n + ' done' + (studied(shown) >= 6e4 ? ', ' + time(studied(shown)) + ' studied' : '') + (shown === TODAY && n < real.length ? '. Start with the open one.' : '.'))];
   blocks.forEach(function (b) { var id = b.lesson && b.lesson.id; kids.push(drawBlock(b, shown, id in open ? open[id] : id === first && shown >= TODAY)); });
   $('day').replaceChildren.apply($('day'), kids);
 }
@@ -458,6 +636,7 @@ function drawWeek() {
   })(add(m, i));
   $('days').replaceChildren.apply($('days'), kids);
   $('prev').disabled = m <= START; $('next').disabled = add(m, 7) > LAST_DAY;
+  drawProgress(m);
 }
 function turn(n) { var s = add(monday(shown), 7 * n); shown = s < START ? START : s > LAST_DAY ? LAST_DAY : s; if (monday(TODAY) === monday(shown) && PLAN.days[TODAY]) shown = TODAY; open = {}; drawWeek(); drawDay(); }
 $('prev').addEventListener('click', function () { turn(-1); });
@@ -469,35 +648,124 @@ function drawAlert() {
   if (late.length && TODAY <= LAST_DAY) out.push(el('p', '', 'Blocks you missed: ' + late.join(', ') + '. The plan already moved those lessons forward, so just follow today.'));
   if (cut.length && TODAY <= LAST_DAY) out.push(el('p', '', 'To make room, some revision was dropped in: ' + cut.join(', ') + '. Catch up with an extra block if you can.'));
   if (over.length) out.push(el('p', '', 'Lessons that no longer fit before 25 January: ' + over.join(', ') + '. Add extra blocks for these first.'));
-  if (!canSave) out.push(el('p', '', 'This browser is not saving your ticks. Private windows do that.'));
-  $('alert').replaceChildren.apply($('alert'), out.length ? [el('div', 'warn', out)] : []);
+  if (!canSave) out.push(el('p', '', 'This browser is not saving your ticks and times. Private windows do that.'));
+  $('alert').replaceChildren.apply($('alert'), [newsBox(), askBox(), out.length ? el('div', 'warn', out) : null].filter(Boolean));
 }
+function button(text, cls, fn) { var b = el('button', cls, text); b.addEventListener('click', fn); return b; }
+function meter(n, of) { var m = el('span', 'meter', el('i')); m.setAttribute('aria-hidden', 'true'); m.firstChild.style.width = (of ? Math.min(100, 100 * n / of) : 0) + '%'; return m; }
+
+// Start and stop, at the top of an open block.
+function clockRow(l, mins) {
+  var on = T.run && T.run.id === l.id, ms = spent(l.id), d = on && new Date(T.run.from);
+  function again() { draw(); var b = document.querySelector('[data-id="' + l.id + '"] .row button'); if (b) b.focus({ preventScroll: true }); }
+  if (on) return el('div', 'row', [button('Stop the clock', '', function () { if (!forgot()) stopClock(); again(); }), el('span', 'muted small', 'Learning since ' + two(d.getHours()) + ':' + two(d.getMinutes()) + '. The clock keeps going while you are on the course site.')]);
+  return el('div', 'row', [button(ms ? 'Start again' : 'Start learning', 'go', function () { startClock(l.id, mins); again(); }), el('span', 'muted small', ms ? time(ms) + ' so far' : 'Starts the clock')]);
+}
+// One line that says how this lesson gets its tick.
+function how(c, l) {
+  var s = state(c, l), n = s.tests.length;
+  if (T.no[l.id] || T.ask.indexOf(l.id) >= 0) return 'You passed the tests of this lesson before, so it does not tick itself. Press the button when you finish.';
+  if (!n) return 'This page cannot see when you finish this one. Press the button when you do.';
+  if (s.tests[0].mock) return 'Ticks itself when you finish the mock exam, once all the lessons before it are done.';
+  if (c === 'lit') return 'Ticks itself when you have answered all these questions.';
+  if (c === 'linux') return 'Ticks itself when you have 80% of the questions right' + (n > 1 ? ' on each topic.' : '.');
+  return 'Ticks itself when you ' + (s.tests[0].test ? 'pass ' : 'finish ') + (n === 1 ? 'the ' : n === 2 ? 'both ' : 'all ' + n + ' ') + (s.tests[0].test ? (c === 'eth' ? 'lesson test' : 'stage test') : 'exercise') + (n === 1 ? '' : 's') + '. ' + (s.passed ? s.passed + ' of ' + n + ' done so far.' : '');
+}
+
+function newsBox() {
+  var out = NEWS.filter(function (id) { return done[id]; }).map(function (id) { return el('p', '', [el('strong', '', nameOf(id)), ' is done. The plan saw your result and ticked it.']); }), box;
+  if (NOTE) out.push(el('p', '', NOTE));
+  if (!out.length) return null;
+  box = el('div', 'good', out); box.setAttribute('role', 'status'); return box;
+}
+// Asked once, when the page first looks at the course sites and finds tests that are already passed.
+function askBox() {
+  var ids = T.ask.filter(function (id) { return BY[id] && !done[id]; }); if (!ids.length) return null;
+  function answer(yes) {
+    ids.forEach(function (id) {
+      var at = PLAN.info[BY[id].c].where[id], on = state(BY[id].c, BY[id].l).on;
+      if (yes) tick(id, true, on && on >= START ? on : at === TODAY ? TODAY : add(START, -1)); else T.no[id] = 1;
+    });
+    T.ask = []; saveT(); draw(); document.querySelector('#day h2').focus({ preventScroll: true });
+  }
+  return el('div', 'warn', [el('p', '', el('strong', '', 'You already passed the tests of ' + (ids.length === 1 ? 'this lesson. Is it done?' : 'these ' + ids.length + ' lessons. Are they done?'))),
+    el('ul', '', ids.map(function (id) { return el('li', '', nameOf(id)); })),
+    el('div', 'row', [button('Yes, tick ' + (ids.length === 1 ? 'it' : 'them'), '', function () { answer(true); }), button('No, I will learn ' + (ids.length === 1 ? 'it' : 'them') + ' again', '', function () { answer(false); })])]);
+}
+
+function short(s) { return DAYS[day(s).getDay()].slice(0, 3) + ' ' + day(s).getDate(); }
+function drawProgress(m) {
+  var all = Object.keys(BY), n = all.filter(function (id) { return done[id]; }).length, late = 0, rows = [], sum = 0, plan = 0, i, was = document.querySelector('.log'), kids, log;
+  Object.keys(PLAN.info).forEach(function (c) { late += PLAN.info[c].behind; });
+  for (i = 0; i < 7; i++) (function (s) {
+    if (!PLAN.days[s]) return;
+    var want = PLAN.days[s].reduce(function (t, b) { return t + (b.mins || 0); }, 0) * 6e4, ms = studied(s); sum += ms; plan += want;
+    rows.push(el('li', 'small', [el('span', '', short(s)), meter(ms, want), el('span', ms ? '' : 'muted', time(ms) + ' of ' + time(want))]));
+  })(add(m, i));
+  kids = [el('h2', '', 'Your progress'),
+    el('p', '', n + ' of ' + all.length + ' lessons done. ' + (TODAY <= START ? '' : late ? 'You are ' + count(late, 'lesson') + ' behind the plan.' : 'You are on track.')),
+    el('p', 'muted', (m === monday(TODAY) ? 'This week: ' : 'Week of ' + words(m) + ': ') + time(sum) + ' studied of ' + time(plan) + ' planned.'),
+    el('ul', 'times', rows)];
+  if (T.log.length) {
+    log = el('details', 'log', [el('summary', '', 'Every time you studied (' + T.log.length + ')'), el('ul', '', T.log.map(function (x, k) {
+      var a = new Date(x.from), b = new Date(x.to), rm = button('Remove', 'small', function () {
+        if (!confirm('Remove ' + time(x.to - x.from) + ' on ' + words(stamp(a)) + '?')) return;
+        loadT(); T.log = T.log.filter(function (y) { return y.from !== x.from; }); saveT(); draw();
+      });
+      rm.setAttribute('aria-label', 'Remove ' + time(x.to - x.from) + ' of ' + nameOf(x.id));
+      return el('li', 'small', [el('span', '', [el('strong', '', nameOf(x.id)), el('br'), short(stamp(a)) + ' ' + MONTHS[a.getMonth()].slice(0, 3) + ', ' + two(a.getHours()) + ':' + two(a.getMinutes()) + ' to ' + two(b.getHours()) + ':' + two(b.getMinutes()) + ', ' + time(x.to - x.from)]), rm]);
+    }).reverse())]);
+    log.open = !!(was && was.open); kids.push(log);
+  }
+  $('progress').replaceChildren.apply($('progress'), kids);
+}
+
+// The clock that is on, at the bottom of the screen.
+function drawBar() {
+  var r = T.run, bar = $('bar'), old = forgot(), text, b;
+  function end(ms) { return function () { stopClock(ms); draw(); document.querySelector('#day h2').focus({ preventScroll: true }); }; }
+  clearInterval(clockId); bar.hidden = !r; document.body.classList.toggle('timing', !!r); document.title = 'Study plan';
+  if (!r) { bar.replaceChildren(); return; }
+  if (old) {
+    text = el('p', '', 'The clock for ' + r.name + ' has been on for ' + time(running()) + '. Did you forget to stop it?');
+    bar.replaceChildren(el('div', '', [text, el('div', 'row', [button('Save ' + hours(r.mins), '', end(r.mins * 6e4)), button('Save it all', '', end()), button('Save nothing', '', end(0))])]));
+    return;
+  }
+  b = el('b'); bar.replaceChildren(el('div', 'now', [el('p', '', [r.name, el('br'), b, ' of ' + hours(r.mins)]), button('Stop the clock', '', end())]));
+  function beat() { if (forgot()) return drawBar(); b.textContent = clock(running()); document.title = time(running()) + ' · Study plan'; }
+  beat(); clockId = setInterval(beat, 1000);
+}
+
 function drawAll() {
   var was = {}; document.querySelectorAll('#all details').forEach(function (d) { was[d.dataset.c] = d.open; });
   $('all').replaceChildren.apply($('all'), Object.keys(COURSES).map(function (c) {
     var ls = LESSONS[c], n = ls.filter(function (l) { return done[l.id]; }).length, box = el('details'), rows = el('div');
     ls.forEach(function (l) {
       var i = el('input'), at = PLAN.info[c].where[l.id], lab; i.type = 'checkbox'; i.checked = !!done[l.id];
-      i.addEventListener('change', function () { tick(l.id, i.checked); draw(); var again = $('t-' + l.id); if (again) again.focus(); }); i.id = 't-' + l.id;
+      i.addEventListener('change', function () { finish(l.id, i.checked); draw(); var again = $('t-' + l.id); if (again) again.focus(); }); i.id = 't-' + l.id;
       lab = el('label', '', [i, el('span', '', l.title), el('span', 'muted small', done[l.id] ? 'Done' : at ? DAYS[day(at).getDay()].slice(0, 3) + ' ' + day(at).getDate() + ' ' + MONTHS[day(at).getMonth()].slice(0, 3) : 'No room')]);
       rows.append(lab);
     });
     box.dataset.c = c; box.open = !!was[c];
-    box.append(el('summary', '', [el('strong', '', COURSES[c].name), el('span', 'muted', n + ' of ' + ls.length + ' done')]), rows);
+    var ms = ls.reduce(function (s, l) { return s + spent(l.id); }, 0);
+    box.append(el('summary', '', [el('strong', '', COURSES[c].name), el('span', 'muted', n + ' of ' + ls.length + ' done' + (ms >= 6e4 ? ' · ' + time(ms) : '')), meter(n, ls.length)]), rows);
     return box;
   }));
 }
 function draw() {
-  var t = now(), left; load();
+  var t = now(), left; load(); loadT(); readSites();
   if (t !== TODAY) { TODAY = t; shown = TODAY < START ? START : TODAY > LAST_DAY ? LAST_DAY : TODAY; open = {}; }
-  PLAN = makePlan(); left = gap(TODAY, EXAMS);
+  PLAN = makePlan(); while (check()) PLAN = makePlan();
+  left = gap(TODAY, EXAMS);
   $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : 'Exams have started. Good luck.';
-  if (!LOCAL) $('note').textContent = 'Ticks are saved on this phone or computer only. Links to files and to Systems Analysis work only on your computer.';
-  drawAlert(); drawWeek(); drawDay(); drawAll();
+  if (!LOCAL) $('note').textContent = 'Ticks and study times are saved on this phone or computer only. Links to files work only on your computer.';
+  drawAlert(); drawWeek(); drawDay(); drawAll(); drawBar();
 }
-// Come back to the page, or leave it open past midnight: show the right day.
+// Come back to the page, or leave it open past midnight: show the right day and the newest results.
 window.addEventListener('pageshow', draw);
-document.addEventListener('visibilitychange', function () { if (!document.hidden && now() !== TODAY) draw(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (now() !== TODAY || raw() !== RAW)) draw(); });
+// A test passed in another tab shows here at once.
+var soon; window.addEventListener('storage', function () { clearTimeout(soon); soon = setTimeout(function () { if (raw() !== RAW) draw(); }, 300); });
 draw();
 </script>
 </body>

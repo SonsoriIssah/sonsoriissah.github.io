@@ -38,6 +38,7 @@ ul{list-style:none;margin:18px 0 0;padding:0}
 
 .plan{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 16px;background:var(--ink);color:var(--bg);border-radius:12px;text-decoration:none}
 .plan:active{transform:translateY(1px)}
+.plan span{flex:none}
 
 .waiting{margin:0;border-top:1px solid var(--line)}
 .waiting li{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -48,7 +49,7 @@ ul{list-style:none;margin:18px 0 0;padding:0}
 <body>
 <main>
   <h1>My courses</h1>
-  <a class="plan" href="plan.html"><strong>What to learn today</strong><span aria-hidden="true">Study plan →</span></a>
+  <a class="plan" href="plan.html"><strong id="plan">What to learn today</strong><span aria-hidden="true">Study plan →</span></a>
   <p class="muted keys" id="keys"></p>
   <ul id="online"></ul>
   <section id="waitingBox" hidden>
@@ -155,9 +156,15 @@ document.addEventListener('keydown', function (e) {
   var link = /^[1-9]$/.test(e.key) && document.querySelectorAll('.course')[e.key - 1];
   if (link) link.click();
 });
+// The clock you started on the study plan: show here that it is still on.
+function drawClock() {
+  var run = saved('study-time-v1').run, m = run && Math.max(0, Math.round((Date.now() - run.from) / 6e4));
+  $('plan').textContent = run ? 'Learning ' + run.name.split(':')[0] + ', ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + m % 60 + ' min' : 'What to learn today';
+}
+setInterval(drawClock, 30000);
 // Redraw when you come back with the Back button, so the counts are fresh.
-window.addEventListener('pageshow', draw);
-draw();
+window.addEventListener('pageshow', function () { draw(); drawClock(); });
+draw(); drawClock();
 </script>
 </body>
 </html>
