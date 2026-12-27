@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Study plan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318212f'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%235cc4b8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#18212f;--muted:#566173;--line:#d8dee6;--focus:#2457c5;--ok:#1d6b45;--warnbg:#fff4dc;--warnline:#e3c37a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--panel:#18202a;--ink:#e6ebf2;--muted:#9eabbd;--line:#2b3644;--focus:#86abff;--ok:#7fd3a6;--warnbg:#2c2614;--warnline:#66562a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:1.6rem;line-height:1.2;margin:0}
+h2{font-size:1.2rem;line-height:1.3;margin:24px 0 2px}
+p{margin:4px 0 0}
+a{color:var(--focus)}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{border-color:var(--muted)}
+.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:14px}
+
+/* the week: one button per day */
+.week{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:stretch;margin-top:18px}
+.week>button{padding:0 12px;font-size:1.2rem}
+.week>button:disabled{opacity:.35;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{flex-direction:column;justify-content:center;padding:6px 0;line-height:1.25;min-width:0}
+.day b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.day span{font-size:.8rem;color:var(--muted)}
+.day.today b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.day[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day[aria-pressed=true] span{color:inherit}
+.day:disabled{opacity:.45;cursor:default}
+
+/* one study block: click to open it */
+.block{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.block summary{display:grid;grid-template-columns:84px 1fr auto;min-height:76px;cursor:pointer;list-style:none}
+.block summary::-webkit-details-marker{display:none}
+.block summary:focus-visible{outline-offset:-3px}
+.code{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--c);color:#fff;line-height:1.1}
+.code span{font-size:.8rem;font-weight:600}
+.code b{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.info{padding:11px 14px;min-width:0;align-self:center}
+.info strong{display:block;line-height:1.3}
+.state{align-self:center;margin-right:16px;font-size:.875rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.done .state{color:var(--ok)}
+.done .info strong{color:var(--muted)}
+.body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:62px 1fr;gap:0 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step>span{color:var(--muted);font-size:.875rem;padding-top:2px;font-variant-numeric:tabular-nums}
+.step ul{margin:4px 0 0;padding-left:20px}
+.step li{margin:7px 0}
+.step li::marker{color:var(--muted)}
+.body>button{margin-top:16px;font-weight:600}
+.body>button.go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.missed{padding:12px 16px}
+
+/* every lesson, by course */
+.all details{border-bottom:1px solid var(--line)}
+.all summary{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 0;cursor:pointer}
+.all summary::before{content:none}
+.all label{display:flex;gap:10px;padding:8px 0;cursor:pointer}
+.all input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--focus)}
+.all label .small{margin-left:auto;white-space:nowrap}
+.all details>div{padding-bottom:12px}
+@media (max-width:520px){
+  .week{gap:4px}.days{gap:3px}.week>button{padding:0 7px}.day span{font-size:.75rem}
+  .block summary{grid-template-columns:72px 1fr auto}.code b{font-size:1.35rem}
+  .state{margin-right:12px}.step{grid-template-columns:52px 1fr;gap:0 8px}.body{padding:4px 14px 16px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Study plan</h1><a class="btn" href="index.html">All courses</a></header>
+  <p class="muted" id="count"></p>
+  <div id="alert"></div>
+  <div class="week"><button id="prev" aria-label="Previous week">‹</button><div class="days" id="days"></div><button id="next" aria-label="Next week">›</button></div>
+  <section id="day" aria-live="polite"></section>
+  <section class="all"><h2>All lessons</h2>
+    <p class="muted small">Already know something, or did extra? Tick it here and the plan moves everything after it forward.</p>
+    <div id="all"></div></section>
+  <p class="muted small" id="note" style="margin-top:24px">Ticks are saved on this phone or computer only.</p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+   YOUR TIMETABLE. Change this part if your week changes.
+   Each day lists [course, minutes]. 0 is Sunday, 1 is Monday, and so on.
+------------------------------------------------------------------- */
+var START = '2026-12-27', LAST_DAY = '2027-01-24', EXAMS = '2027-01-25';
+var WEEK = {
+  1: [['alg', 150], ['sad', 150]],
+  2: [['java', 150], ['eth', 150]],
+  3: [['elec', 150], ['linux', 150]],
+  4: [['alg', 150], ['db', 150]],
+  5: [['java', 150], ['sad', 150]],
+  6: [['elec', 180], ['db', 180], ['sad', 120]],
+  0: [['alg', 120], ['java', 120], ['linux', 90], ['eth', 90], ['lit', 60]]
+};
+
+/* ------------------------------------------------------------------
+   THE COURSES. local must match the COURSES list in index.html. When a course
+   goes online, fill in its url here too.
+   An empty url means the site is not online, so it opens only on this computer.
+   locked is the button to press when that site says a lesson is not open yet.
+------------------------------------------------------------------- */
+var SITE = 'https://sonsoriissah.github.io/';
+var COURSES = {
+  alg:   { code: 'CSM 273',  name: 'Algebra',          color: '#6a3fb5', url: SITE + 'csm273-tutor/study-platform/', local: 'Algebra/CSM 273 Linear Algebra Past Papers/study-platform/' },
+  java:  { code: 'CSM 281',  name: 'Java',             color: '#2457c5', url: SITE + 'csm281-tutor/',                local: 'Java/csm281-tutor/' },
+  sad:   { code: 'CSM 291',  name: 'Systems Analysis', color: '#a03c78', url: '',                                    local: 'System Analysis/csm291-tutor/', locked: 'Open this stage early' },
+  elec:  { code: 'CSM 251',  name: 'Electronics',      color: '#4a5568', url: SITE + 'csm251-tutor/',                local: 'Electronics/CSM 251 Tutor/' },
+  db:    { code: 'CSM 297',  name: 'Databases',        color: '#8a4b08', url: SITE + 'csm297-tutor/',                local: 'Databases/csm297-tutor/' },
+  linux: { code: 'CSM 255',  name: 'Linux',            color: '#2f6b2f', url: SITE + 'csm255-tutor/study-platform/', local: 'Open Source/study-platform/' },
+  eth:   { code: 'CSM 265',  name: 'Computing Ethics', color: '#0f6b63', url: SITE + 'csm265-tutor/',                local: 'Computing ethics/csm265-tutor/', locked: 'Open it early' },
+  lit:   { code: 'ENGL 263', name: 'Literature',       color: '#9c2f45', url: SITE + 'engl263-literature-quiz/',     local: 'Algebra/CSM 273 Linear Algebra Past Papers/ENGL263-Literature-Quiz/' }
+};
+
+/* ------------------------------------------------------------------
+   THE LESSONS, in the order you learn them. One line of the timetable = one lesson here.
+   learn / practise : 'plain text', or [words, address inside the course site],
+                      or [words, 'file:path inside CS2'] for a file on this computer
+   cover            : points to learn when the course site has no lesson yet
+   check            : what you can do, without notes, when the lesson is finished
+   revise: true     : a revision block for the last week
+------------------------------------------------------------------- */
+var LESSONS = {
+  alg: [
+    { id: 'a1', title: 'Vectors', learn: [['Vectors, angles and independence', '#/topic/vectors'], ['Lecture videos and slides', 'file:Algebra/1. Vectors/']],
+      practise: ['The past questions listed on the lesson page', ['Timed drill: the angle between two vectors', '#/drill/angle']],
+      check: 'Find the length of a vector and the angle between two vectors, and say whether a set is orthonormal.' },
+    { id: 'a2', title: 'Matrix basics and special matrices', learn: [['Matrix basics', '#/topic/basics'], ['Special matrices', '#/topic/special'], ['Lecture videos', 'file:Algebra/2. Matrix/']],
+      practise: ['The past questions listed on both lesson pages'],
+      check: 'Multiply a 2×3 matrix by a 3×2 matrix by hand, and give one example each of a symmetric and an orthogonal matrix.' },
+    { id: 'a3', title: 'Linear systems: Gaussian and Gauss–Jordan', learn: [['Linear systems', '#/topic/systems'], ['Build Gaussian elimination step by step', '#/build/gauss'], ['Lecture videos and slides', 'file:Algebra/3. System of Equations/']],
+      practise: [['Drill: Gaussian elimination', '#/drill/gauss'], ['Drill: Gauss–Jordan', '#/drill/gj']],
+      check: 'Solve a 3×3 system by elimination, then put your answer back into the first equations to prove it is right.' },
+    { id: 'a4', title: 'LU decomposition: elimination and Doolittle', learn: [['LU decomposition (stop before Crout)', '#/topic/lu'], ['Build an LU decomposition step by step', '#/build/lu'], ['Lecture videos and slides', 'file:Algebra/4. Decomposition Method 1/']],
+      practise: [['Drill: LU decomposition', '#/drill/lu']],
+      check: 'Split a 3×3 matrix into L and U, then use them to solve Ax = b.' },
+    { id: 'a5', title: 'Crout and PLU (with row swaps)', learn: [['LU decomposition: Crout and PLU', '#/topic/lu'], ['Build Crout step by step', '#/build/crout']],
+      practise: [['Drill: Crout', '#/drill/crout'], ['Drill: LU with pivoting', '#/drill/lu'], ['8 key objectives on LU', '#/likely']],
+      check: 'Do one Crout and one PLU, and say which matrix has 1s on its diagonal in Doolittle and in Crout.' },
+    { id: 'a6', title: 'Determinants, inverses and the pseudoinverse', learn: [['Determinants and inverses', '#/topic/det'], ['Lecture videos and slides', 'file:Algebra/4. Determinants and Inverse/']],
+      practise: [['Drill: determinant', '#/drill/det'], ['Drill: Cramer’s rule', '#/drill/cramer'], ['Drill: inverse', '#/drill/inverse'], ['Drill: pseudoinverse', '#/drill/pinv']],
+      check: 'Find a 3×3 determinant and inverse by hand, and check that A times its inverse gives I.' },
+    { id: 'a7', title: 'Cholesky', learn: [['Decomposition 2 (the Cholesky part)', '#/topic/qr'], ['Build Cholesky step by step', '#/build/cholesky'], ['Lecture slides', 'file:Algebra/5. Decomposition Method 2/']],
+      practise: [['Drill: Cholesky', '#/drill/cholesky']],
+      check: 'Do one 3×3 Cholesky, and say which matrices the method works for.' },
+    { id: 'a8', title: 'Gram–Schmidt QR and SVD', learn: [['Decomposition 2 (QR and SVD)', '#/topic/qr'], ['Build a QR decomposition step by step', '#/build/qr']],
+      practise: [['Drill: QR', '#/drill/qr'], ['Drill: SVD', '#/drill/svd']],
+      check: 'Turn three vectors into an orthonormal set, write A = QR, and check that QᵀQ = I.' },
+    { id: 'a9', title: 'Iterative methods: Jacobi, Gauss–Seidel, SOR', learn: [['Iterative methods', '#/topic/iter'], ['Lecture videos and slides', 'file:Algebra/6. IterativeMethods/']],
+      practise: [['Drill: Jacobi', '#/drill/jacobi'], ['Drill: Gauss–Seidel', '#/drill/gs'], ['Drill: SOR', '#/drill/sor']],
+      check: 'Do three rounds of Jacobi and of Gauss–Seidel on the same system, and explain why the numbers differ.' },
+    { id: 'a10', title: 'Eigenvalues and eigenvectors', learn: [['Eigenvalues and eigenvectors', '#/topic/eigen'], ['Lecture videos and slides', 'file:Algebra/8. Eigenvalues and Eigenvectors/']],
+      practise: [['Drill: 2×2', '#/drill/eig2'], ['Drill: 3×3', '#/drill/eig3'], ['Drill: 4×4', '#/drill/eig4']],
+      check: 'Find the eigenvalues and eigenvectors of a 3×3 matrix, and use the trace to check the eigenvalues.' },
+    { id: 'ar1', revise: true, title: 'The long computation questions', practise: ['One of each by hand, against the clock:', ['LU and PLU', '#/drill/lu'], ['Cholesky', '#/drill/cholesky'], ['QR', '#/drill/qr'], ['Gauss–Seidel', '#/drill/gs'], ['4×4 eigenvalues', '#/drill/eig4']],
+      check: 'You know which of the five takes you longest. Practise that one first next time.' },
+    { id: 'ar2', revise: true, title: 'Full mock paper', practise: [['Sit the mock paper in one go, no notes', '#/mock']], check: 'You have a list of every topic where you lost marks.' },
+    { id: 'ar3', revise: true, title: 'Your wrong questions and the formula sheet', practise: [['Questions you marked to revisit', '#/revisit'], ['Formula sheet', '#/formulas']], check: 'Write the formula sheet from memory, then compare it with the real one.' }
+  ],
+  java: [
+    { id: 'j1', title: 'What Java is, variables and data types', learn: [['What Java is', '#/topic/intro'], ['Variables and data types', '#/topic/vars']],
+      practise: [['Stage test: What Java is', '#/test/intro'], ['Stage test: Variables', '#/test/vars']],
+      check: 'Write the first program from memory on paper, and explain JVM, JRE and JDK in one sentence each.' },
+    { id: 'j2', title: 'Operators, casting, input and output', learn: [['Operators and casting', '#/topic/operators'], ['Input and output', '#/topic/io']],
+      practise: [['What does it print? Integer division', '#/drill/intdiv'], ['What does it print? Casting', '#/drill/cast'], ['Stage test: Operators', '#/test/operators'], ['Stage test: Input and output', '#/test/io']],
+      check: 'Write on paper a program that reads two numbers with Scanner and prints their average.' },
+    { id: 'j3', title: 'Decisions and loops', learn: [['Decisions: if, else and switch', '#/topic/decisions'], ['Loops', '#/topic/loops']],
+      practise: [['Build payroll with one loop', '#/build/pay-loop'], ['Stage test: Decisions', '#/test/decisions'], ['Stage test: Loops', '#/test/loops']],
+      check: 'Follow a nested loop by hand with a trace table and get the printed output exactly right.' },
+    { id: 'j4', title: 'Arrays', learn: [['Arrays', '#/topic/arrays']], practise: [['Build payroll with arrays', '#/build/pay-arrays'], ['Stage test: Arrays', '#/test/arrays']],
+      check: 'Write on paper: fill an array of 10 numbers from the keyboard, then print the largest.' },
+    { id: 'j5', title: 'Methods', learn: [['Methods', '#/topic/methods']], practise: [['Build payroll with methods', '#/build/pay-methods'], ['What does it print? Passing values', '#/drill/passval'], ['Stage test: Methods', '#/test/methods']],
+      check: 'Write a method that takes two numbers and returns the larger one, and say what scope means.' },
+    { id: 'j6', title: 'Handling exceptions', learn: [['Exceptions', '#/topic/exceptions']], practise: [['What does it print? try, catch, finally', '#/drill/tryflow'], ['Stage test: Exceptions', '#/test/exceptions']],
+      check: 'Write a try/catch/finally from memory, and explain checked and unchecked exceptions with an example of each.' },
+    { id: 'j7', title: 'Files', learn: [['Files: creating, writing and reading', '#/topic/files']], practise: [['Build payroll with files and exceptions', '#/build/pay-file'], ['Stage test: Files', '#/test/files']],
+      check: 'Write on paper: save three names to a file, then read them back and print them.' },
+    { id: 'j8', title: 'Classes, objects and encapsulation', learn: [['Classes and objects', '#/topic/classes']], practise: [['Build payroll with an Employee class', '#/build/pay-class'], ['Stage test: Classes', '#/test/classes']],
+      check: 'Write a Student class with private fields, a constructor, getters, setters and toString.' },
+    { id: 'j9', title: 'Inheritance', learn: [['Inheritance', '#/topic/inheritance']], practise: [['What does it print? Constructors', '#/drill/ctor'], ['Stage test: Inheritance', '#/test/inheritance']],
+      check: 'Write a parent class and a child class that uses super and overrides one method.' },
+    { id: 'j10', title: 'Polymorphism', learn: [['Polymorphism', '#/topic/polymorphism']], practise: [['Build payroll with polymorphism', '#/build/pay-poly'], ['Stage test: Polymorphism', '#/test/polymorphism']],
+      check: 'Explain the four pillars of OOP in your own words, with one line of code for each.' },
+    { id: 'jr1', revise: true, title: 'The midsem payroll question, on paper', practise: [['Do the whole question by hand', '#/past/midsem'], ['Payroll drill with new numbers', '#/drill/payroll'], ['More questions to write on paper', '#/paper']], check: 'Write the payroll program on paper with no missing brackets or semicolons.' },
+    { id: 'jr2', revise: true, title: 'Long mock exam', practise: [['Sit the long version, pen and paper, no notes', '#/mock']], check: 'You have a list of every topic where you lost marks.' },
+    { id: 'jr3', revise: true, title: 'Weak topics and the syntax sheet', practise: [['Question bank: your weak topics', '#/bank'], ['Syntax sheet', '#/syntax']], check: 'Write each shape on the syntax sheet from memory.' }
+  ],
+  sad: [
+    { id: 's1', title: 'Weeks 1 and 2: systems, the analyst, organisations', learn: [['Slides: Chapter 1', 'file:System Analysis/kendall_sad9_pp_01.pdf'], ['Slides: Chapter 2', 'file:System Analysis/kendall_sad9_pp_02.pdf']],
+      cover: ['What a system is, and what an information system is', 'The kinds of information system', 'The roles of the systems analyst', 'The phases of the SDLC, in order', 'Stakeholders inside and outside the organisation', 'Levels of management, and organisational culture'],
+      practise: [['Multiple choice: Chapter 1', 'file:System Analysis/kendall mcqs chapter 1.pdf'], ['Multiple choice: Chapter 2', 'file:System Analysis/kendall mcqs chapter 2.pdf']],
+      check: 'List the SDLC phases in order, with one sentence on what happens in each.' },
+    { id: 's2', title: 'Week 3: Waterfall, Agile, Iterative, prototyping', learn: [['Slides: Chapter 6', 'file:System Analysis/kendall_sad9_pp_06.pdf'], ['Slides: Modern Systems Analysis', 'file:System Analysis/Modern Systems Analysis.pdf']],
+      cover: ['How Waterfall, Agile and Iterative differ', 'When to choose each one', 'Sprints and user stories', 'The four kinds of prototype', 'RAD and CASE tools'],
+      practise: [['Multiple choice: Chapter 6', 'file:System Analysis/kendall mcqs chapter 6.pdf']],
+      check: 'Choose a method for a hospital system and for a new phone app, and defend each choice in two sentences.' },
+    { id: 's3', title: 'Week 4: feasibility, costs and benefits', learn: [['Slides: Chapter 3 (feasibility and costs)', 'file:System Analysis/kendall_sad9_pp_03.pdf']],
+      cover: ['TELOS: technical, economic, legal, operational and schedule feasibility', 'Tangible and intangible costs and benefits', 'Break-even analysis', 'Present value'],
+      practise: [['Multiple choice: Chapter 3', 'file:System Analysis/kendall mcqs chapter 3.pdf']],
+      check: 'Explain each letter of TELOS with one example from a school system.' },
+    { id: 's4', title: 'Week 5: requirements gathering', learn: [['Slides: Chapter 4', 'file:System Analysis/kendall_sad9_pp_04.pdf'], ['Slides: Chapter 5', 'file:System Analysis/kendall_sad9_pp_05.pdf']],
+      cover: ['Interviews: open and closed questions, and how to order them', 'JAD sessions', 'Questionnaires and scales', 'Sampling', 'Reading documents, observation and STROBE'],
+      practise: [['Multiple choice: Chapter 4', 'file:System Analysis/kendall mcqs chapter 4.pdf'], ['Multiple choice: Chapter 5', 'file:System Analysis/kendall mcqs chapter 5.pdf']],
+      check: 'Say when an interview beats a questionnaire, and write three open and three closed questions.' },
+    { id: 's5', title: 'Week 6: DFD symbols, and use cases', learn: [['DFD symbols and naming', '#/topic/dfd-sym'], ['Use cases and requirements', '#/topic/usecase']],
+      practise: [['Draw a use case diagram: planning a conference', '#/walk/conference-usecase'], ['Stage test: DFD symbols', '#/test/dfd-sym'], ['Stage test: Use cases', '#/test/usecase']],
+      check: 'Give three functional and three non-functional requirements for one app, and draw the four DFD symbols.' },
+    { id: 's6', title: 'Week 7: data flow diagrams', learn: [['DFD levels, balancing and errors', '#/topic/dfd-lev'], ['Logical and physical DFDs', '#/topic/dfd-log'], ['CRUD, events and partitioning', '#/topic/dfd-evt']],
+      practise: [['Draw a context diagram: airline', '#/walk/airline-context'], ['Draw a Level 0 diagram: burger restaurant', '#/walk/burger-level0'], ['Open it up to Level 1', '#/walk/burger-level1'], ['Find the mistakes: payroll DFD', '#/walk/payroll-errors']],
+      check: 'Draw a context diagram and a Level 0 DFD from a short story, with nothing missing between them.' },
+    { id: 's7', title: 'Week 8: ER diagrams and data dictionaries', learn: [['Entity-relationship diagrams', '#/topic/erd'], ['Slides: Chapter 8 (data dictionaries)', 'file:System Analysis/kendall_sad9_pp_08.pdf']],
+      practise: [['Draw an ER diagram: concert reservations', '#/walk/concert-erd'], ['Draw an ER diagram from a story: a library', '#/walk/library-erd'], ['Multiple choice: Chapter 8', 'file:System Analysis/kendall mcqs chapter 8.pdf']],
+      check: 'Draw the library ER diagram with the right crow’s foot marks, and write a data dictionary entry for one data flow.' },
+    { id: 's8', title: 'Weeks 9 and 10: UML and object-oriented analysis', gap: true, learn: ['Your class slides for weeks 9 and 10'],
+      cover: ['Use case, activity, class and sequence diagrams: what each one shows', 'How to read each diagram', 'Inheritance, encapsulation and polymorphism (the same ideas as in Java)', 'Business system, static structure and dynamic behaviour models'],
+      practise: ['Draw all four UML diagrams for one small system, such as a library'],
+      check: 'Say which UML diagram you would use to show steps in time, and which to show classes and their links.' },
+    { id: 's9', title: 'Weeks 11 to 13: design, testing, projects, quality', gap: true, learn: ['Your class slides for weeks 11, 12 and 13', ['Slides: Chapter 3 (scheduling and managing projects)', 'file:System Analysis/kendall_sad9_pp_03.pdf']],
+      cover: ['Logical and physical design', 'Unit testing, integration testing and UAT', 'Gantt charts, PERT diagrams and the critical path', 'Corrective, adaptive and perfective maintenance', 'Change management'],
+      practise: ['Write three test cases for a login page', 'Draw one PERT diagram and mark its critical path'],
+      check: 'Give one example each of corrective, adaptive and perfective maintenance.' },
+    { id: 'sr1', revise: true, title: 'Costs and scheduling, by hand', practise: [['Redo the examples: Slides, Chapter 3', 'file:System Analysis/kendall_sad9_pp_03.pdf'], 'One break-even, one present value, one PERT diagram with its critical path'], check: 'Do each calculation again with new numbers of your own.' },
+    { id: 'sr2', revise: true, title: 'Every diagram, from memory', practise: [['DFD from a story: a campus clinic', '#/walk/clinic-dfd'], ['ER diagram: a library', '#/walk/library-erd'], ['Use case diagram: a conference', '#/walk/conference-usecase'], 'Then one class diagram and one sequence diagram'], check: 'Draw all five on paper before you look at the answers.' },
+    { id: 'sr3', revise: true, title: 'Mock exam', practise: [['Sit the short mock', '#/mock'], 'This mock covers only weeks 6 to 8. For the other weeks, redo the multiple choice questions you got wrong.'], check: 'You have a list of every topic where you lost marks.' }
+  ],
+  elec: [
+    { id: 'e1', title: 'Energy bands, semiconductors and doping', learn: [['Atoms, bonds and energy bands', '#/lesson/bands'], ['Intrinsic semiconductors', '#/lesson/intrinsic'], ['Doping: n-type and p-type', '#/lesson/doping']],
+      practise: [['Stage test: Energy bands', '#/check/bands'], ['Stage test: Intrinsic material', '#/check/intrinsic'], ['Stage test: Doping', '#/check/doping']],
+      check: 'Draw the bands of a conductor, a semiconductor and an insulator, and explain n-type and p-type.' },
+    { id: 'e2', title: 'The p–n junction, bias and the ideal diode', learn: [['Drift and diffusion', '#/lesson/drift'], ['The p–n junction', '#/lesson/junction'], ['Bias and breakdown', '#/lesson/bias'], ['The ideal diode', '#/lesson/ideal']],
+      practise: [['Stage test: Drift and diffusion', '#/check/drift'], ['Stage test: p–n junction', '#/check/junction'], ['Stage test: Bias', '#/check/bias'], ['Stage test: Ideal diode', '#/check/ideal']],
+      check: 'Explain the depletion region, and what forward and reverse bias do to it.' },
+    { id: 'e3', title: 'Diode circuits and diode models', learn: [['Circuits with ideal diodes', '#/lesson/dcirc'], ['The real diode and its equation', '#/lesson/real'], ['Diode models', '#/lesson/models']],
+      practise: [['Stage test: Diode circuits', '#/check/dcirc'], ['Stage test: Diode equation', '#/check/real'], ['Stage test: Diode models', '#/check/models']],
+      check: 'Solve a circuit with two diodes by assuming and checking, then find a current with the 0.7 V model.' },
+    { id: 'e4', title: 'Diode types, power supplies and rectifiers', learn: [['Diode types', '#/lesson/types'], ['The power supply chain', '#/lesson/supply'], ['Half-wave rectifier', '#/lesson/halfwave'], ['Full-wave rectifiers', '#/lesson/fullwave']],
+      practise: [['Stage test: Diode types', '#/check/types'], ['Stage test: Power supply chain', '#/check/supply'], ['Stage test: Half-wave', '#/check/halfwave'], ['Stage test: Full-wave', '#/check/fullwave'], ['Step-by-step diagram questions', '#/solve']],
+      check: 'Draw the half-wave, centre-tapped and bridge rectifiers, with the output wave of each.' },
+    { id: 'e5', title: 'Filters, regulators and the complete supply', learn: [['Capacitor filter and ripple', '#/lesson/filter'], ['Voltage regulators', '#/lesson/regulator'], ['The complete supply and fault-finding', '#/lesson/complete']],
+      practise: [['Stage test: Filter', '#/check/filter'], ['Stage test: Regulators', '#/check/regulator'], ['Stage test: Complete supply', '#/check/complete']],
+      check: 'Draw the whole supply from mains to load, say what each part does, and calculate one ripple voltage.' },
+    { id: 'e6', title: 'Transistors (BJT)', learn: [['BJT basics: structure, currents, α and β', '#/lesson/bjt'], ['BJT DC circuits', '#/lesson/bjtdc']],
+      practise: [['Stage test: BJT basics', '#/check/bjt'], ['Stage test: BJT DC circuits', '#/check/bjtdc'], ['Number drills', '#/drills']],
+      check: 'Work out the base, collector and emitter currents of one circuit, and say whether it is saturated.' },
+    { id: 'er1', revise: true, title: 'Past paper and diagram questions', practise: [['The past paper', '#/paper'], ['Every circuit diagram, step by step', '#/solve']], check: 'Do each circuit question again without the steps.' },
+    { id: 'er2', revise: true, title: 'Mock exam and formula sheet', practise: [['Sit the mock exam', '#/mock'], ['Formula sheet', '#/formulas']], check: 'Write the formula sheet from memory, then compare.' }
+  ],
+  db: [
+    { id: 'd1', title: 'Databases and the database approach', learn: [['Introduction and the database approach', '#/topic/intro']],
+      practise: [['Turn three files into one database', '#/build/onefact'], ['Answer a question from linked tables', '#/build/lookup'], ['Questions on this topic', '#/bank/intro'], ['Stage test', '#/test/intro']],
+      check: 'Name the four characteristics of the database approach, and two problems of file processing.' },
+    { id: 'd2', title: 'Architecture, then entities and attributes', learn: [['Data models, schemas and architecture', '#/topic/arch'], ['The ER model (stop at Relationships)', '#/topic/er']],
+      practise: [['Describe one database at three levels', '#/build/threelevels'], ['From one tier to three', '#/build/moretiers'], ['Stage test: Architecture', '#/test/arch']],
+      check: 'Draw the three-schema architecture, and explain logical and physical data independence.' },
+    { id: 'd3', title: 'ER diagrams: relationships and drawing', learn: [['The ER model, from Relationships to the end', '#/topic/er/rels']],
+      practise: [['Draw: a department', '#/build/drawdept'], ['Draw: a league', '#/build/drawleague'], ['Draw: the COMPANY database', '#/build/drawcompany'], ['Stage test: ER model', '#/test/er']],
+      check: 'Draw the COMPANY diagram on paper, with every cardinality and participation mark.' },
+    { id: 'd4', title: 'The relational model, keys and constraints', learn: [['The relational model', '#/topic/rel'], ['Keys and constraints', '#/topic/cons']],
+      practise: [['Find the candidate keys', '#/build/keyhunt'], ['Find every foreign key in COMPANY', '#/build/fkfind'], ['Check one INSERT against every rule', '#/build/checkins'], ['Stage test: Relational model', '#/test/rel'], ['Stage test: Keys', '#/test/cons']],
+      check: 'Explain superkey, candidate key, primary key and foreign key, using one table of your own.' },
+    { id: 'd5', title: 'SQL: tables and permissions', learn: [['Creating and changing tables', '#/topic/ddl'], ['Permissions', '#/topic/dcl']],
+      practise: [['Write CREATE TABLE for DEPARTMENT', '#/build/createdept'], ['Write CREATE TABLE for WORKS_ON', '#/build/workson'], ['Work out who can read the table', '#/build/permtrace'], ['Stage test: Tables', '#/test/ddl'], ['Stage test: Permissions', '#/test/dcl']],
+      check: 'Write CREATE TABLE on paper with a primary key, a foreign key and a NOT NULL, then GRANT and REVOKE one permission.' },
+    { id: 'd6', title: 'SELECT queries, and ER diagrams to tables', gap: true, learn: ['Your class notes for weeks 11 and 12', ['The COMPANY tables, to practise on', '#/company']],
+      cover: ['SELECT, FROM and WHERE', 'ORDER BY, and joining two tables', 'Each entity type becomes a table', 'A many-to-many relationship becomes its own table', 'A multivalued attribute becomes its own table', 'A weak entity takes its owner’s key as part of its own'],
+      practise: ['Write five questions about COMPANY and answer each with a SELECT', 'Turn the COMPANY ER diagram into tables'],
+      check: 'Write a SELECT that lists each employee’s name next to their department’s name.' },
+    { id: 'dr1', revise: true, title: 'All the midsem-style questions', practise: [['Midsem-style questions', '#/mid'], ['Timed drills', '#/drills']], check: 'Go again through only the ones you got wrong.' },
+    { id: 'dr2', revise: true, title: 'From a story to SQL, in one go', practise: [['Written questions', '#/write'], ['SQL and symbol sheet', '#/sheet'], 'On paper: a short story, then its ER diagram, then its tables, then CREATE TABLE'], check: 'Do it for a story of your own, without the sheet.' }
+  ],
+  linux: [
+    { id: 'l1', title: 'Introduction to open source', learn: [['Open source', '#/topic/intro']], practise: [['Questions', '#/practice/intro/all'], ['Flashcards', '#/cards/intro']],
+      check: 'Compare the proprietary and open source models, and name five principles of the Open Source Definition.' },
+    { id: 'l2', title: 'Architecture, files and directories', learn: [['Architecture, shell and filesystem', '#/topic/arch'], ['Navigation, files and directories', '#/topic/files']], practise: [['Questions: Architecture', '#/practice/arch/all'], ['Questions: Files', '#/practice/files/all']],
+      check: 'Say what /etc, /home, /var and /bin hold, and write the commands to make, copy, move and delete a folder.' },
+    { id: 'l3', title: 'The shell and text processing', learn: [['Shell operations and text', '#/topic/shell']], practise: [['Questions', '#/practice/shell/all'], ['Flashcards', '#/cards/shell']],
+      check: 'Write one line that finds every line with “error” in a file, sorts them and counts them.' },
+    { id: 'l4', title: 'Users, groups and permissions', learn: [['Users and groups', '#/topic/users'], ['Ownership and permissions', '#/topic/perms']], practise: [['Permission trainer', '#/perm'], ['Questions: Users', '#/practice/users/all'], ['Questions: Permissions', '#/practice/perms/all']],
+      check: 'Turn rwxr-x--- into a number, and 644 into letters, without help.' },
+    { id: 'l5', title: 'Processes and resources', learn: [['Processes', '#/topic/proc']], practise: [['Questions', '#/practice/proc/all'], ['Flashcards', '#/cards/proc']],
+      check: 'Write the commands to list processes, stop one, and run one in the background.' },
+    { id: 'l6', title: 'Storage and server administration', learn: [['Storage and file systems', '#/topic/storage'], ['Server administration', '#/topic/server']], practise: [['Questions: Storage', '#/practice/storage/all'], ['Questions: Server', '#/practice/server/all']],
+      check: 'Mount a disk, start a service and schedule a daily job with cron: write each command on paper.' },
+    { id: 'l7', title: 'Networking, security and Bash scripts', learn: [['Networking and security', '#/topic/net'], ['Scripting, virtualization and containers', '#/topic/script']], practise: [['Questions: Networking', '#/practice/net/all'], ['Questions: Scripting', '#/practice/script/all']],
+      check: 'Write a script on paper that takes a file name and says whether the file exists. Your next Linux block has more on scripts.' },
+    { id: 'lr1', revise: true, title: 'Three scripts by hand, then a mock paper', practise: [['Look back at scripting first', '#/topic/script'], 'On paper: one script with an if, one with a loop, one that makes a backup', ['Sit a mock paper, 60 minutes', '#/mock']], check: 'You have a list of every topic where you lost marks.' },
+    { id: 'lr2', revise: true, title: 'Commands from memory', practise: [['Flashcards: all topics', '#/cards/all'], ['Command cheat sheet', '#/cheat']], check: 'Cover the commands on the cheat sheet and write them from their descriptions.' }
+  ],
+  eth: [
+    { id: 'h1', title: 'Session 1: morals, ethics, policy and law', learn: [['1A Morals, ethics, conduct and law', '#/topic/1A'], ['1B A policy that can be enforced', '#/topic/1B'], ['1C Six theories, and Gyekye', '#/topic/1C'], ['1D Applying theories to a case', '#/topic/1D']],
+      practise: ['The six-question test at the end of each lesson', ['Apply three theories to one case', '#/walk/flaw']],
+      check: 'Explain the six theories in one sentence each, and use two of them on the same case.' },
+    { id: 'h2', title: 'Sessions 2 and 3: principles, codes, temperament', learn: [['2A The four principles', '#/topic/2A'], ['2B When principles clash', '#/topic/2B'], ['2C The ACM Code', '#/topic/2C'], ['2D IEEE, BCS, IIPGH', '#/topic/2D'], ['3A Temperaments and the Big Five', '#/topic/3A'], ['3B Pressure and excuses', '#/topic/3B']],
+      practise: ['The test at the end of each lesson', ['Resolve a principle conflict', '#/walk/conflict'], ['Apply the ACM Code', '#/walk/acmcase']],
+      check: 'Name the four principles, and show how two of them can clash in one computing case.' },
+    { id: 'h3', title: 'Sessions 3 and 4: teams, and predicting misuse', learn: [['3C Mixed teams and reporting', '#/topic/3C'], ['4A Planned Behaviour, Control Tower', '#/topic/4A'], ['4B Routine Activity, Rational Choice', '#/topic/4B'], ['4C Space Transition', '#/topic/4C']],
+      practise: ['The test at the end of each lesson', ['Draw the Control Tower for a clinic app', '#/walk/tower']],
+      check: 'Explain the three things Routine Activity Theory needs for a crime, with a computing example.' },
+    { id: 'h4', title: 'Sessions 5 and 6: more theories, and deciding well', learn: [['5A The Panopticon', '#/topic/5A'], ['5B Neutralisation, Fraud Triangle', '#/topic/5B'], ['5C The seven theories together', '#/topic/5C'], ['6A The five-step model', '#/topic/6A'], ['6B Stakeholders and duties', '#/topic/6B'], ['6C Escalation and whistleblowing', '#/topic/6C']],
+      practise: ['The test at the end of each lesson', ['Build the seven-theory table', '#/walk/synthesis'], ['Take facial recognition through the five steps', '#/walk/fivestep']],
+      check: 'Write the five steps from memory and take one case through them.' },
+    { id: 'h5', title: 'Sessions 7 and 8: data protection and cyber law', learn: [['7A Privacy law, eight principles', '#/topic/7A'], ['7B Rights, breaches and the DPIA', '#/topic/7B'], ['8A Civil or criminal', '#/topic/8A'], ['8B The consequence matrix', '#/topic/8B']],
+      practise: ['The test at the end of each lesson', ['Build a DPIA', '#/walk/dpia'], ['Build a consequence matrix', '#/walk/matrix']],
+      check: 'List the eight principles of Act 843, and say what Act 1038 is about.' },
+    { id: 'h6', title: 'Sessions 9 and 10: applying the law, IP, contracts', learn: [['9A Ownership and other people’s data', '#/topic/9A'], ['9B Deepfakes', '#/topic/9B'], ['9C Evidence and incentives', '#/topic/9C'], ['10A Copyright, patents, trade marks', '#/topic/10A'], ['10B Open-source licences', '#/topic/10B'], ['10C Contracts', '#/topic/10C']],
+      practise: ['The test at the end of each lesson', ['Handle a deepfake complaint', '#/walk/deepfake'], ['Audit the licences of a repository', '#/walk/licence']],
+      check: 'Say what copyright, a patent and a trade mark each protect, with one computing example of each.' },
+    { id: 'h7', title: 'Sessions 10 and 11: technology transfer, AI and bias', learn: [['10D Technology transfer, hackathons', '#/topic/10D'], ['11A What AI is, and how it learns', '#/topic/11A'], ['11B Bias, and how to test for it', '#/topic/11B']],
+      practise: ['The test at the end of each lesson', ['Audit a model by group', '#/walk/audit']],
+      check: 'Explain two ways bias gets into an AI system, and one way to test for it.' },
+    { id: 'h8', title: 'Sessions 11 and 12: AI accountability and AI law', learn: [['11C Accountability, privacy, explanation', '#/topic/11C'], ['12A Law, standard or strategy?', '#/topic/12A'], ['12B The EU AI Act', '#/topic/12B'], ['12C Act 843 and a live AI system', '#/topic/12C']],
+      practise: ['The test at the end of each lesson', ['Map a live AI system', '#/walk/livesystem'], ['Mixed quiz on the whole course', '#/quiz/all']],
+      check: 'Name the risk tiers of the EU AI Act, with one example for each.' },
+    { id: 'hr1', revise: true, title: 'Short mock, and the table of laws', practise: [['Sit the short mock (35 minutes)', '#/mock'], ['Table of laws', '#/law'], ['Questions you missed', '#/quiz/weak']], check: 'Cover the table of laws and say what each Act is for.' }
+  ],
+  lit: [
+    { id: 'p1', title: 'What poetry is, and poetic devices', learn: ['Your class handout on literature and poetry'], practise: [['Sample Questions: do “Intro to Poetry” and “Poetic Devices”', '#sample']],
+      check: 'Define metaphor, simile, personification, rhyme scheme and stanza, with an example of each.' },
+    { id: 'p2', title: 'Father Gilligan (Yeats) and Requiescat (Arnold)', learn: ['Read each poem twice, once out loud'], practise: [['Class Exercise: do these two poems', '#exercise'], ['Sample Questions: do these two poems', '#sample']],
+      check: 'Say who each poem is about, its theme, and two devices with the line where each one appears.' },
+    { id: 'p3', title: 'Silver Casket (Millay) and The Road Not Taken (Frost)', learn: ['Read each poem twice, once out loud'], practise: [['Sample Questions: do these two poems', '#sample'], ['Class Exercise: do “Silver Casket”', '#exercise']],
+      check: 'Explain what the casket and the two roads stand for.' },
+    { id: 'p4', title: 'Be Patient with Life (Amenuvor), To His Coy Mistress (Marvell)', learn: ['Read each poem twice, once out loud'], practise: [['Mid-Sem Exam: do these two poems', '#midsem'], ['Class Exercise: do “Be Patient with Life”', '#exercise']],
+      check: 'Give the message of each poem in two sentences, and the tone of each.' },
+    { id: 'pr1', revise: true, title: 'The whole mid-sem paper', practise: [['Sit all 60 questions', '#midsem']], check: 'Retry only the ones you got wrong.' }
+  ]
+};
+
+/* ---------- dates ---------- */
+var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function two(n) { return (n < 10 ? '0' : '') + n; }
+function stamp(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+function day(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12); }   // noon, so a clock change never moves the date
+function add(s, n) { var d = day(s); d.setDate(d.getDate() + n); return stamp(d); }
+function gap(a, b) { return Math.round((day(b) - day(a)) / 864e5); }
+function words(s) { var d = day(s); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+function hours(m) { var h = Math.floor(m / 60); return (h ? h + ' h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 ? m % 60 + ' min' : ''); }
+function count(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+// Add ?today=2027-01-05 to the address to see the page as it will look on that day.
+function now() { var m = /[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search); return m ? m[1] : stamp(new Date()); }
+
+/* ---------- what is ticked: { lesson id: the day it was ticked } ---------- */
+var KEY = 'study-plan-v1', done = {}, canSave = true;
+function load() { try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; } }
+function tick(id, on) { load(); if (on) done[id] = TODAY; else delete done[id]; try { localStorage.setItem(KEY, JSON.stringify(done)); canSave = true; } catch (e) { canSave = false; } }
+
+/* ------------------------------------------------------------------
+   The plan. Days before today show what you ticked. From today on, each
+   course's blocks are filled with the lessons you have not done, in order,
+   so a missed lesson moves to the next block of that course. If time runs
+   short, lessons come first and the earliest revision blocks are dropped.
+------------------------------------------------------------------- */
+function makePlan() {
+  var days = {}, info = {}, d, ids = Object.keys(COURSES);
+  for (d = START; d <= LAST_DAY; d = add(d, 1)) days[d] = WEEK[day(d).getDay()].map(function (b) { return { course: b[0], mins: b[1] }; });
+  ids.forEach(function (c) {
+    var past = [], ahead = [];
+    Object.keys(days).sort().forEach(function (k) { days[k].forEach(function (b) { if (b.course === c) (k < TODAY ? past : ahead).push({ date: k, block: b }); }); });
+    var before = LESSONS[c].filter(function (l) { return done[l.id] && done[l.id] < TODAY; });
+    var left = LESSONS[c].filter(function (l) { return before.indexOf(l) < 0; });
+    var learn = left.filter(function (l) { return !l.revise; }), revise = left.filter(function (l) { return l.revise; });
+    var room = Math.max(0, ahead.length - learn.length), keep = revise.slice(Math.max(0, revise.length - room));
+    past.forEach(function (p) { var i = -1; before.forEach(function (l, k) { if (i < 0 && !l.shown && done[l.id] === p.date) i = k; }); if (i >= 0) { p.block.lesson = before[i]; before[i].shown = 1; } else p.block.missed = 1; });
+    before.forEach(function (l) { if (!l.shown && days[done[l.id]]) days[done[l.id]].push({ course: c, lesson: l }); delete l.shown; });
+    learn.concat(keep).forEach(function (l, i) { if (ahead[i]) { ahead[i].block.lesson = l; } });
+    info[c] = { behind: Math.max(0, past.length - before.length), over: Math.max(0, learn.length - ahead.length), dropped: revise.length - keep.length, where: {} };
+    ahead.forEach(function (a) { if (a.block.lesson) info[c].where[a.block.lesson.id] = a.date; });
+  });
+  return { days: days, info: info };
+}
+
+/* ---------- page ---------- */
+var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // the CS2 folder is next to this page
+var TODAY, PLAN, shown, open = {};
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, kids) {
+  var e = document.createElement(tag); if (cls) e.className = cls;
+  [].concat(kids === undefined ? [] : kids).forEach(function (k) { if (k) e.append(k); });
+  return e;
+}
+function address(c, to) {
+  if (to.indexOf('file:') === 0) return LOCAL ? '../' + encodeURI(to.slice(5)) : '';
+  if (LOCAL) return '../' + encodeURI(COURSES[c].local) + 'index.html' + to;
+  return COURSES[c].url ? COURSES[c].url + to : '';
+}
+function list(c, items) {
+  return el('ul', '', items.map(function (x) {
+    if (typeof x === 'string') return el('li', '', x);
+    var to = address(c, x[1]); if (!to) return el('li', '', [x[0] + ' ', el('span', 'muted small', '(only on your computer)')]);
+    var a = el('a', '', x[0]); a.href = to; return el('li', '', a);
+  }));
+}
+function step(mins, title, kids) { return el('div', 'step', [el('span', '', mins + ' min'), el('div', '', [el('strong', '', title)].concat(kids || []))]); }
+
+function steps(b, prev) {
+  var l = b.lesson, c = b.course, m = b.mins || 120, out = [], edge = m <= 60 ? 5 : 10, rest = m >= 120 ? 10 : 0, half;
+  if (l.revise) {
+    var fix = m <= 60 ? 15 : 20;
+    out.push(step(m - rest - fix, 'Work through these', list(c, l.practise)));
+    if (rest) out.push(step(rest, 'Break', el('p', 'muted', 'Take it halfway. Stand up, leave the desk.')));
+    out.push(step(fix, 'Go over every mistake', el('p', '', l.check)));
+    return out;
+  }
+  half = (m - rest - 2 * edge) / 2;
+  if (prev) out.push(step(edge, 'Remember', el('p', '', 'No notes: write down what you remember about “' + prev.title + '”. Then check it.')));
+  out.push(step(half + (prev ? 0 : edge), 'Learn', [l.gap ? el('p', 'muted', 'Your study site has no lesson for this yet, so use your class material.') : null, list(c, l.learn), COURSES[c].locked && JSON.stringify(l.learn).indexOf('#/topic/') > 0 ? el('p', 'muted small', 'If a lesson is not open yet, press “' + COURSES[c].locked + '”.') : null, l.cover ? el('p', '', 'Make sure you cover:') : null, l.cover ? list(c, l.cover) : null]));
+  if (rest) out.push(step(rest, 'Break', el('p', 'muted', 'Stand up, leave the desk.')));
+  out.push(step(half, 'Practise', list(c, l.practise)));
+  out.push(step(edge, 'Check yourself, without notes', el('p', '', l.check)));
+  return out;
+}
+function drawBlock(b, date, opened) {
+  var c = COURSES[b.course], l = b.lesson, part = c.code.split(' ');
+  if (!l) {
+    var text = b.missed ? 'Not done. The lesson moved to your next ' + c.name + ' block.' : 'Nothing left on the list. Go over the ' + c.name + ' questions you got wrong.';
+    return el('div', 'block missed', [el('strong', '', c.name), el('p', 'muted', text)]);
+  }
+  var is = !!done[l.id], box = el('details', 'block' + (is ? ' done' : '')), sum = el('summary'), body = el('div', 'body'), i = LESSONS[b.course].indexOf(l), btn;
+  box.style.setProperty('--c', c.color); box.open = opened; box.dataset.id = l.id;
+  sum.append(el('span', 'code', [el('span', '', part[0]), el('b', '', part[1])]),
+    el('span', 'info', [el('strong', '', l.title), el('span', 'muted small', c.name + (l.revise ? ' revision' : '') + (b.mins ? ' · ' + hours(b.mins) : ''))]),
+    el('span', 'state', is ? 'Done ✓' : opened ? '' : 'Open'));
+  steps(b, LESSONS[b.course][i - 1]).forEach(function (s) { body.append(s); });
+  btn = el('button', is ? '' : 'go', is ? 'Not done after all' : 'I finished this');
+  btn.addEventListener('click', function () { tick(l.id, !is); open = {}; draw(); var n = document.querySelector('#day details[open] summary') || document.querySelector('#day h2'); if (n) n.focus({ preventScroll: true }); });
+  body.append(btn); box.append(sum, body);
+  box.addEventListener('toggle', function () { open[l.id] = box.open; if (!done[l.id]) sum.lastChild.textContent = box.open ? '' : 'Open'; });
+  return box;
+}
+function drawDay() {
+  var blocks = PLAN.days[shown] || [], real = blocks.filter(function (b) { return b.lesson; }), n = real.filter(function (b) { return done[b.lesson.id]; }).length;
+  var h = el('h2', '', (shown === TODAY ? 'Today, ' : shown === add(TODAY, 1) ? 'Tomorrow, ' : '') + words(shown)); h.tabIndex = -1;
+  var total = blocks.reduce(function (s, b) { return s + (b.mins || 0); }, 0), first = null, kids;
+  real.forEach(function (b) { if (!first && !done[b.lesson.id]) first = b.lesson.id; });
+  kids = [h, el('p', 'muted', shown >= TODAY && real.length && n === real.length ? 'All ' + count(n, 'block') + ' done. Rest.' : hours(total) + ' in ' + count(blocks.length, 'block') + ', ' + n + ' done' + (shown === TODAY && n < real.length ? '. Start with the open one.' : '.'))];
+  blocks.forEach(function (b) { var id = b.lesson && b.lesson.id; kids.push(drawBlock(b, shown, id in open ? open[id] : id === first && shown >= TODAY)); });
+  $('day').replaceChildren.apply($('day'), kids);
+}
+function monday(s) { return add(s, -((day(s).getDay() + 6) % 7)); }
+function drawWeek() {
+  var m = monday(shown), kids = [], i;
+  for (i = 0; i < 7; i++) (function (s) {
+    var blocks = PLAN.days[s], b = el('button', 'day' + (s === TODAY ? ' today' : '')), n;
+    b.append(el('span', '', DAYS[day(s).getDay()].slice(0, 3)), el('b', '', String(day(s).getDate())));
+    if (blocks) { n = blocks.filter(function (x) { return x.lesson && done[x.lesson.id]; }).length; b.append(el('span', '', n + '/' + blocks.length)); b.setAttribute('aria-label', words(s) + ', ' + n + ' of ' + blocks.length + ' blocks done' + (s === TODAY ? ', today' : '')); }
+    else { b.disabled = true; b.append(el('span', '', s === EXAMS ? 'Exams' : '–')); }
+    b.setAttribute('aria-pressed', s === shown);
+    b.addEventListener('click', function () { shown = s; open = {}; drawWeek(); drawDay(); document.querySelector('.day[aria-pressed=true]').focus(); });
+    kids.push(b);
+  })(add(m, i));
+  $('days').replaceChildren.apply($('days'), kids);
+  $('prev').disabled = m <= START; $('next').disabled = add(m, 7) > LAST_DAY;
+}
+function turn(n) { var s = add(monday(shown), 7 * n); shown = s < START ? START : s > LAST_DAY ? LAST_DAY : s; if (monday(TODAY) === monday(shown) && PLAN.days[TODAY]) shown = TODAY; open = {}; drawWeek(); drawDay(); }
+$('prev').addEventListener('click', function () { turn(-1); });
+$('next').addEventListener('click', function () { turn(1); });
+
+function drawAlert() {
+  var late = [], over = [], cut = [], out = [];
+  Object.keys(COURSES).forEach(function (c) { var i = PLAN.info[c]; if (i.behind) late.push(COURSES[c].name + ' ' + i.behind); if (i.over) over.push(COURSES[c].name + ' ' + i.over); if (i.behind && i.dropped) cut.push(COURSES[c].name); });
+  if (late.length && TODAY <= LAST_DAY) out.push(el('p', '', 'Blocks you missed: ' + late.join(', ') + '. The plan already moved those lessons forward, so just follow today.'));
+  if (cut.length && TODAY <= LAST_DAY) out.push(el('p', '', 'To make room, some revision was dropped in: ' + cut.join(', ') + '. Catch up with an extra block if you can.'));
+  if (over.length) out.push(el('p', '', 'Lessons that no longer fit before 25 January: ' + over.join(', ') + '. Add extra blocks for these first.'));
+  if (!canSave) out.push(el('p', '', 'This browser is not saving your ticks. Private windows do that.'));
+  $('alert').replaceChildren.apply($('alert'), out.length ? [el('div', 'warn', out)] : []);
+}
+function drawAll() {
+  var was = {}; document.querySelectorAll('#all details').forEach(function (d) { was[d.dataset.c] = d.open; });
+  $('all').replaceChildren.apply($('all'), Object.keys(COURSES).map(function (c) {
+    var ls = LESSONS[c], n = ls.filter(function (l) { return done[l.id]; }).length, box = el('details'), rows = el('div');
+    ls.forEach(function (l) {
+      var i = el('input'), at = PLAN.info[c].where[l.id], lab; i.type = 'checkbox'; i.checked = !!done[l.id];
+      i.addEventListener('change', function () { tick(l.id, i.checked); draw(); var again = $('t-' + l.id); if (again) again.focus(); }); i.id = 't-' + l.id;
+      lab = el('label', '', [i, el('span', '', l.title), el('span', 'muted small', done[l.id] ? 'Done' : at ? DAYS[day(at).getDay()].slice(0, 3) + ' ' + day(at).getDate() + ' ' + MONTHS[day(at).getMonth()].slice(0, 3) : 'No room')]);
+      rows.append(lab);
+    });
+    box.dataset.c = c; box.open = !!was[c];
+    box.append(el('summary', '', [el('strong', '', COURSES[c].name), el('span', 'muted', n + ' of ' + ls.length + ' done')]), rows);
+    return box;
+  }));
+}
+function draw() {
+  var t = now(), left; load();
+  if (t !== TODAY) { TODAY = t; shown = TODAY < START ? START : TODAY > LAST_DAY ? LAST_DAY : TODAY; open = {}; }
+  PLAN = makePlan(); left = gap(TODAY, EXAMS);
+  $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : 'Exams have started. Good luck.';
+  if (!LOCAL) $('note').textContent = 'Ticks are saved on this phone or computer only. Links to files and to Systems Analysis work only on your computer.';
+  drawAlert(); drawWeek(); drawDay(); drawAll();
+}
+// Come back to the page, or leave it open past midnight: show the right day.
+window.addEventListener('pageshow', draw);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && now() !== TODAY) draw(); });
+draw();
+</script>
+</body>
+</html>
