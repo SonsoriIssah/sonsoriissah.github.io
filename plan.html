@@ -269,12 +269,13 @@ var LESSONS = {
     { id: 'd5', title: 'SQL: tables and permissions', learn: [['Creating and changing tables', '#/topic/ddl'], ['Permissions', '#/topic/dcl']],
       practise: [['Write CREATE TABLE for DEPARTMENT', '#/build/createdept'], ['Write CREATE TABLE for WORKS_ON', '#/build/workson'], ['Work out who can read the table', '#/build/permtrace'], ['Stage test: Tables', '#/test/ddl'], ['Stage test: Permissions', '#/test/dcl']],
       check: 'Write CREATE TABLE on paper with a primary key, a foreign key and a NOT NULL, then GRANT and REVOKE one permission.' },
-    { id: 'd6', title: 'SELECT queries, and ER diagrams to tables', gap: true, learn: ['Your class notes for weeks 11 and 12', ['The COMPANY tables, to practise on', '#/company']],
-      cover: ['SELECT, FROM and WHERE', 'ORDER BY, and joining two tables', 'Each entity type becomes a table', 'A many-to-many relationship becomes its own table', 'A multivalued attribute becomes its own table', 'A weak entity takes its owner’s key as part of its own'],
-      practise: ['Write five questions about COMPANY and answer each with a SELECT', 'Turn the COMPANY ER diagram into tables'],
-      check: 'Write a SELECT that lists each employee’s name next to their department’s name.' },
-    { id: 'dr1', revise: true, title: 'All the midsem-style questions', practise: [['Midsem-style questions', '#/mid'], ['Timed drills', '#/drills']], check: 'Go again through only the ones you got wrong.' },
-    { id: 'dr2', revise: true, title: 'From a story to SQL, in one go', practise: [['Written questions', '#/write'], ['SQL and symbol sheet', '#/sheet'], 'On paper: a short story, then its ER diagram, then its tables, then CREATE TABLE'], check: 'Do it for a story of your own, without the sheet.' }
+    { id: 'd6', title: 'SQL: SELECT queries', learn: [['Queries with SELECT', '#/topic/select']],
+      practise: [['Write a query over three tables', '#/build/stafford'], ['Write a query with groups', '#/build/bigprojects'], ['Write a query with a subquery', '#/build/underavg'], ['Drill: what does the query give?', '#/drill/query'], ['Stage test', '#/test/select']],
+      check: 'Write a query that lists each department’s name and how many employees it has, for the departments with more than two.' },
+    { id: 'dr1', title: 'ER diagrams to tables, and the midsem-style questions', learn: [['From an ER diagram to tables', '#/topic/map']],
+      practise: [['Turn the COMPANY diagram into tables', '#/build/mapcompany'], ['Drill: from a diagram to tables', '#/drill/tables'], ['Stage test', '#/test/map'], ['Midsem-style questions', '#/mid']],
+      check: 'Say what you do with each of these: 1:N, 1:1, M:N, a multivalued attribute and a weak entity type.' },
+    { id: 'dr2', revise: true, title: 'Mock exam', practise: [['Sit the long mock exam (2 hours 30 minutes)', '#/mock'], ['SQL and symbol sheet', '#/sheet'], ['If you have time: from a story to SQL', '#/write/clinicsql']], check: 'Go back to the topic where you lost the most marks, and write that answer again without looking.' }
   ],
   linux: [
     { id: 'l1', title: 'Introduction to open source', learn: [['Open source', '#/topic/intro']], practise: [['Questions', '#/practice/intro/all'], ['Flashcards', '#/cards/intro']],
