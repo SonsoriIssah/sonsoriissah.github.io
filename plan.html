@@ -129,8 +129,10 @@ html:has(.timing){scroll-padding-bottom:110px}
 /* ------------------------------------------------------------------
    YOUR TIMETABLE. Change this part if your week changes.
    Each day lists [course, minutes]. 0 is Sunday, 1 is Monday, and so on.
+   Lessons are planned to be done before EXAMS, the first exam day. From EXAMS to
+   LAST_DAY, the last exam day, the same timetable goes over every course again.
 ------------------------------------------------------------------- */
-var START = '2026-12-27', LAST_DAY = '2027-01-24', EXAMS = '2027-01-25';
+var START = '2026-12-27', EXAMS = '2027-01-25', LAST_DAY = '2027-02-12';
 var WEEK = {
   1: [['alg', 150], ['sad', 150]],
   2: [['java', 150], ['eth', 150]],
@@ -371,6 +373,33 @@ var LESSONS = {
   ]
 };
 
+/* ------------------------------------------------------------------
+   THE EXAM WEEKS. Each course is gone over once more, made from its lessons above:
+   first all its lessons in order, shared over this many blocks, then its revision
+   blocks again. The numbers fit the timetable: Algebra has 8 blocks in the exam weeks,
+   5 for its lessons and 3 for its revision. Changing a number changes what an old tick means.
+------------------------------------------------------------------- */
+var ROUNDS = { alg: 5, java: 5, sad: 5, elec: 3, db: 4, linux: 3, eth: 4, lit: 1 }, AGAIN = {};
+function testsOf(c, l) {   // the links to test yourself again on one lesson
+  var links = (l.practise || []).filter(Array.isArray), tests;
+  if (c === 'eth') return l.learn.map(function (x) { return ['Test: ' + x[0], x[1].replace('topic', 'test')]; });
+  if (c === 'alg') tests = links.filter(function (x) { return !x[2]; });   // a passed stage of its checklist cannot be taken again, a drill can
+  else tests = links.filter(function (x) { return /^#\/(test|check|practice)\//.test(x[1]); });
+  return tests.length ? tests : links.length ? links : l.learn.filter(function (x) { return Array.isArray(x) && x[1].indexOf('file:'); });
+}
+Object.keys(LESSONS).forEach(function (c) {
+  var learn = LESSONS[c].filter(function (l) { return !l.revise; }), n = ROUNDS[c], at = 0, i, part;
+  AGAIN[c] = [];
+  for (i = 0; i < n; i++) {
+    part = learn.slice(at, at += Math.ceil((learn.length - at) / (n - i)));
+    AGAIN[c].push({ id: 'x-' + part[0].id, exam: true, revise: true, of: part, title: part.map(function (l) { return l.title; }).join('; '),
+      practise: [].concat.apply([], part.map(function (l) { return testsOf(c, l); })) });
+  }
+  LESSONS[c].filter(function (l) { return l.revise; }).forEach(function (l) { AGAIN[c].push({ id: 'x-' + l.id, exam: true, revise: true, again: l.id, title: l.title, practise: l.practise, check: l.check }); });
+});
+AGAIN.lit[0].title = 'Every poem, and the poetic devices';
+AGAIN.lit[0].practise = [['Sample Questions', '#sample'], ['Class Exercise', '#exercise'], 'To answer a quiz again from the start, press “Reset all” in it. The ticks in this plan stay.'];
+
 /* ---------- dates ---------- */
 var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -461,8 +490,9 @@ function state(c, l) {
   tests = all.filter(function (r) { return r && r.test; });
   if (l.revise) {   // a mock counts when you sit it after your last lesson
     last = LESSONS[c].filter(function (x) { return !x.revise; }).map(function (x) { return done[x.id] || '9'; }).sort().pop();
+    if (l.again) last = done[l.again] ? [EXAMS, add(done[l.again], 1)].sort().pop() : '9';   // in the exam weeks: another mock, after the first one
     if (/#\/mock/.test(JSON.stringify(l.practise))) { on = mocks(c).filter(function (d) { return d >= last; }).sort()[0]; tests = [{ mock: 1, ok: !!on, on: on }]; }
-    else if (c !== 'lit') tests = [];
+    else if (c !== 'lit' || l.exam) tests = [];
     else if (last === '9') tests[0].ok = false;
   } else if (!tests.length && all.every(Boolean)) tests = all;
   on = tests.map(function (r) { return r.on || ''; }).sort();
@@ -478,7 +508,7 @@ function state(c, l) {
    T.no   : lessons that must not tick themselves, because their tests were passed before
 ------------------------------------------------------------------- */
 var TKEY = 'study-time-v1', T = {}, NEWS = [], NOTE = '', BY = {}, clockId;
-Object.keys(LESSONS).forEach(function (c) { LESSONS[c].forEach(function (l) { BY[l.id] = { c: c, l: l }; }); });
+Object.keys(LESSONS).forEach(function (c) { LESSONS[c].concat(AGAIN[c]).forEach(function (l) { BY[l.id] = { c: c, l: l }; }); });
 function loadT() { try { T = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { T = {}; } T.log = T.log || []; T.went = T.went || {}; T.ask = T.ask || []; T.no = T.no || {}; }
 function saveT() { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { canSave = false; } }
 function nameOf(id) { return BY[id] ? COURSES[BY[id].c].name + ': ' + BY[id].l.title : 'A lesson that is no longer in the plan'; }
@@ -527,8 +557,9 @@ function check() {
 /* ------------------------------------------------------------------
    The plan. Days before today show what you ticked. From today on, each
    course's blocks are filled with the lessons you have not done, in order,
-   so a missed lesson moves to the next block of that course. If time runs
-   short, lessons come first and the earliest revision blocks are dropped.
+   so a missed lesson moves to the next block of that course. If time runs short
+   before the exams, lessons come first and the earliest revision blocks move to
+   the exam weeks. There, what is left over comes first, then the course once more.
 ------------------------------------------------------------------- */
 function makePlan() {
   var days = {}, info = {}, d, ids = Object.keys(COURSES);
@@ -536,14 +567,18 @@ function makePlan() {
   ids.forEach(function (c) {
     var past = [], ahead = [];
     Object.keys(days).sort().forEach(function (k) { days[k].forEach(function (b) { if (b.course === c) (k < TODAY ? past : ahead).push({ date: k, block: b }); }); });
-    var before = LESSONS[c].filter(function (l) { return done[l.id] && done[l.id] < TODAY; });
-    var left = LESSONS[c].filter(function (l) { return before.indexOf(l) < 0; });
-    var learn = left.filter(function (l) { return !l.revise; }), revise = left.filter(function (l) { return l.revise; });
-    var room = Math.max(0, ahead.length - learn.length), keep = revise.slice(Math.max(0, revise.length - room));
+    var all = LESSONS[c].concat(AGAIN[c]), before = all.filter(function (l) { return done[l.id] && done[l.id] < TODAY; });
+    var left = all.filter(function (l) { return before.indexOf(l) < 0; }), again = left.filter(function (l) { return l.exam; });
+    var learn = left.filter(function (l) { return !l.revise; }), revise = left.filter(function (l) { return l.revise && !l.exam; });
+    var pre = ahead.filter(function (a) { return a.date < EXAMS; }), post = ahead.slice(pre.length);
+    var room = Math.max(0, pre.length - learn.length), keep = revise.slice(Math.max(0, revise.length - room)), late = learn.slice(pre.length), moved = revise.slice(0, revise.length - keep.length);
+    var rest = late.concat(moved), due = Math.min(LESSONS[c].length, past.filter(function (p) { return p.date < EXAMS; }).length);
+    rest = rest.concat(again.slice(Math.max(0, again.length - Math.max(0, post.length - rest.length))));
     past.forEach(function (p) { var i = -1; before.forEach(function (l, k) { if (i < 0 && !l.shown && done[l.id] === p.date) i = k; }); if (i >= 0) { p.block.lesson = before[i]; before[i].shown = 1; } else p.block.missed = 1; });
     before.forEach(function (l) { if (!l.shown && days[done[l.id]]) days[done[l.id]].push({ course: c, lesson: l }); delete l.shown; });
-    learn.concat(keep).forEach(function (l, i) { if (ahead[i]) { ahead[i].block.lesson = l; } });
-    info[c] = { behind: Math.max(0, past.length - before.length), over: Math.max(0, learn.length - ahead.length), dropped: revise.length - keep.length, where: {} };
+    learn.concat(keep).forEach(function (l, i) { if (pre[i]) pre[i].block.lesson = l; });
+    rest.forEach(function (l, i) { if (post[i]) post[i].block.lesson = l; });
+    info[c] = { behind: Math.max(0, due - before.filter(function (l) { return !l.exam; }).length), over: late.length, moved: moved.length, where: {} };
     ahead.forEach(function (a) { if (a.block.lesson) info[c].where[a.block.lesson.id] = a.date; });
   });
   return { days: days, info: info };
@@ -563,9 +598,9 @@ function address(c, to) {
   if (LOCAL) return '../' + encodeURI(COURSES[c].local) + 'index.html' + to;
   return COURSES[c].url ? COURSES[c].url + to : '';
 }
-function list(c, items) {
+function list(c, items, again) {   // again: an earlier pass says nothing now, a low result still does
   return el('ul', '', items.map(function (x) {
-    var li = link(c, x), r = look(c, x); if (r && r.say) li.append(' ', el('span', 'mark' + (r.ok ? ' ok' : ''), (r.ok ? '✓ ' : '') + r.say)); return li;
+    var li = link(c, x), r = look(c, x); if (r && r.say && !(again && r.ok)) li.append(' ', el('span', 'mark' + (r.ok ? ' ok' : ''), (r.ok ? '✓ ' : '') + r.say)); return li;
   }));
 }
 function link(c, x) {
@@ -577,6 +612,14 @@ function step(mins, title, kids) { return el('div', 'step', [el('span', '', mins
 
 function steps(b, prev) {
   var l = b.lesson, c = b.course, m = b.mins || 120, out = [], edge = m <= 60 ? 5 : 10, rest = m >= 120 ? 10 : 0, half;
+  if (l.of) {   // exam weeks: some lessons once more
+    var mem = m <= 60 ? 15 : m < 120 ? 20 : 30, end = m <= 60 ? 15 : 20;
+    out.push(step(mem, 'On paper, without notes', el('ul', '', l.of.map(function (x) { return el('li', '', [el('strong', '', x.title + ': '), x.check]); }))));
+    if (rest) out.push(step(rest, 'Break', el('p', 'muted', 'Stand up, leave the desk.')));
+    out.push(step(m - mem - rest - end, 'Test yourself again', list(c, l.practise, true)));
+    out.push(step(end, 'Go over every mistake', el('p', '', 'Read the lesson again only for what you got wrong.')));
+    return out;
+  }
   if (l.revise) {
     var fix = m <= 60 ? 15 : 20;
     out.push(step(m - rest - fix, 'Work through these', list(c, l.practise)));
@@ -595,13 +638,13 @@ function steps(b, prev) {
 function drawBlock(b, date, opened) {
   var c = COURSES[b.course], l = b.lesson, part = c.code.split(' ');
   if (!l) {
-    var text = b.missed ? 'Not done. The lesson moved to your next ' + c.name + ' block.' : 'Nothing left on the list. Go over the ' + c.name + ' questions you got wrong.';
+    var text = b.missed ? date >= EXAMS ? 'Not done.' : 'Not done. The lesson moved to your next ' + c.name + ' block.' : 'Nothing left on the list. Go over the ' + c.name + ' questions you got wrong.';
     return el('div', 'block missed', [el('strong', '', c.name), el('p', 'muted', text)]);
   }
   var is = !!done[l.id], box = el('details', 'block' + (is ? ' done' : '')), sum = el('summary'), body = el('div', 'body'), i = LESSONS[b.course].indexOf(l), btn;
   box.style.setProperty('--c', c.color); box.open = opened; box.dataset.id = l.id;
   sum.append(el('span', 'code', [el('span', '', part[0]), el('b', '', part[1])]),
-    el('span', 'info', [el('strong', '', l.title), el('span', 'muted small', c.name + (l.revise ? ' revision' : '') + (b.mins ? ' · ' + hours(b.mins) : '') + (spent(l.id) >= 6e4 ? ' · studied ' + time(spent(l.id)) : ''))]),
+    el('span', 'info', [el('strong', '', l.title), el('span', 'muted small', c.name + (l.exam ? ' exam revision' : l.revise ? ' revision' : '') + (b.mins ? ' · ' + hours(b.mins) : '') + (spent(l.id) >= 6e4 ? ' · studied ' + time(spent(l.id)) : ''))]),
     el('span', 'state', is ? 'Done ✓' : opened ? '' : 'Open'));
   if (!is) body.append(clockRow(l, b.mins || 120));
   steps(b, LESSONS[b.course][i - 1]).forEach(function (s) { body.append(s); });
@@ -619,6 +662,7 @@ function drawDay() {
   var total = blocks.reduce(function (s, b) { return s + (b.mins || 0); }, 0), first = null, kids;
   real.forEach(function (b) { if (!first && !done[b.lesson.id]) first = b.lesson.id; });
   kids = [h, el('p', 'muted', shown >= TODAY && real.length && n === real.length ? 'All ' + count(n, 'block') + ' done. Rest.' : hours(total) + ' in ' + count(blocks.length, 'block') + ', ' + n + ' done' + (studied(shown) >= 6e4 ? ', ' + time(studied(shown)) + ' studied' : '') + (shown === TODAY && n < real.length ? '. Start with the open one.' : '.'))];
+  if (shown >= EXAMS) kids.push(el('p', 'muted small', 'Exam weeks: the dates of your exams are not in this plan yet. If you write a course today or tomorrow, study that one instead.'));
   blocks.forEach(function (b) { var id = b.lesson && b.lesson.id; kids.push(drawBlock(b, shown, id in open ? open[id] : id === first && shown >= TODAY)); });
   $('day').replaceChildren.apply($('day'), kids);
 }
@@ -628,8 +672,8 @@ function drawWeek() {
   for (i = 0; i < 7; i++) (function (s) {
     var blocks = PLAN.days[s], b = el('button', 'day' + (s === TODAY ? ' today' : '')), n;
     b.append(el('span', '', DAYS[day(s).getDay()].slice(0, 3)), el('b', '', String(day(s).getDate())));
-    if (blocks) { n = blocks.filter(function (x) { return x.lesson && done[x.lesson.id]; }).length; b.append(el('span', '', n + '/' + blocks.length)); b.setAttribute('aria-label', words(s) + ', ' + n + ' of ' + blocks.length + ' blocks done' + (s === TODAY ? ', today' : '')); }
-    else { b.disabled = true; b.append(el('span', '', s === EXAMS ? 'Exams' : '–')); }
+    if (blocks) { n = blocks.filter(function (x) { return x.lesson && done[x.lesson.id]; }).length; b.append(el('span', '', n + '/' + blocks.length)); b.setAttribute('aria-label', words(s) + ', ' + n + ' of ' + blocks.length + ' blocks done' + (s === TODAY ? ', today' : '') + (s >= EXAMS ? ', exam weeks' : '')); }
+    else { b.disabled = true; b.append(el('span', '', '–')); }
     b.setAttribute('aria-pressed', s === shown);
     b.addEventListener('click', function () { shown = s; open = {}; drawWeek(); drawDay(); document.querySelector('.day[aria-pressed=true]').focus(); });
     kids.push(b);
@@ -644,10 +688,10 @@ $('next').addEventListener('click', function () { turn(1); });
 
 function drawAlert() {
   var late = [], over = [], cut = [], out = [];
-  Object.keys(COURSES).forEach(function (c) { var i = PLAN.info[c]; if (i.behind) late.push(COURSES[c].name + ' ' + i.behind); if (i.over) over.push(COURSES[c].name + ' ' + i.over); if (i.behind && i.dropped) cut.push(COURSES[c].name); });
-  if (late.length && TODAY <= LAST_DAY) out.push(el('p', '', 'Blocks you missed: ' + late.join(', ') + '. The plan already moved those lessons forward, so just follow today.'));
-  if (cut.length && TODAY <= LAST_DAY) out.push(el('p', '', 'To make room, some revision was dropped in: ' + cut.join(', ') + '. Catch up with an extra block if you can.'));
-  if (over.length) out.push(el('p', '', 'Lessons that no longer fit before 25 January: ' + over.join(', ') + '. Add extra blocks for these first.'));
+  Object.keys(COURSES).forEach(function (c) { var i = PLAN.info[c]; if (i.behind) late.push(COURSES[c].name + ' ' + i.behind); if (i.over) over.push(COURSES[c].name + ' ' + i.over); if (i.moved) cut.push(COURSES[c].name); });
+  if (late.length && TODAY < EXAMS) out.push(el('p', '', 'Blocks you missed: ' + late.join(', ') + '. The plan already moved those lessons forward, so just follow today.'));
+  if (cut.length && TODAY < EXAMS) out.push(el('p', '', 'To make room, some revision moved to the exam weeks in: ' + cut.join(', ') + '. Catch up with an extra block if you can.'));
+  if (over.length && TODAY <= LAST_DAY) out.push(el('p', '', TODAY < EXAMS ? 'Lessons that no longer fit before 25 January: ' + over.join(', ') + '. They moved to the exam weeks. Add extra blocks for these first, because the exam can come before them.' : 'Lessons you have not learnt yet: ' + over.join(', ') + '. They come first in your next blocks.'));
   if (!canSave) out.push(el('p', '', 'This browser is not saving your ticks and times. Private windows do that.'));
   $('alert').replaceChildren.apply($('alert'), [newsBox(), askBox(), out.length ? el('div', 'warn', out) : null].filter(Boolean));
 }
@@ -666,7 +710,7 @@ function how(c, l) {
   var s = state(c, l), n = s.tests.length;
   if (T.no[l.id] || T.ask.indexOf(l.id) >= 0) return 'You passed the tests of this lesson before, so it does not tick itself. Press the button when you finish.';
   if (!n) return 'This page cannot see when you finish this one. Press the button when you do.';
-  if (s.tests[0].mock) return 'Ticks itself when you finish the mock exam, once all the lessons before it are done.';
+  if (s.tests[0].mock) return l.again ? 'Ticks itself when you finish another mock exam during the exam weeks.' : 'Ticks itself when you finish the mock exam, once all the lessons before it are done.';
   if (c === 'lit') return 'Ticks itself when you have answered all these questions.';
   if (c === 'linux') return 'Ticks itself when you have 80% of the questions right' + (n > 1 ? ' on each topic.' : '.');
   return 'Ticks itself when you ' + (s.tests[0].test ? 'pass ' : 'finish ') + (n === 1 ? 'the ' : n === 2 ? 'both ' : 'all ' + n + ' ') + (s.tests[0].test ? (c === 'eth' ? 'lesson test' : 'stage test') : 'exercise') + (n === 1 ? '' : 's') + '. ' + (s.passed ? s.passed + ' of ' + n + ' done so far.' : '');
@@ -695,7 +739,8 @@ function askBox() {
 
 function short(s) { return DAYS[day(s).getDay()].slice(0, 3) + ' ' + day(s).getDate(); }
 function drawProgress(m) {
-  var all = Object.keys(BY), n = all.filter(function (id) { return done[id]; }).length, late = 0, rows = [], sum = 0, plan = 0, i, was = document.querySelector('.log'), kids, log;
+  function ticked(exam) { var a = Object.keys(BY).filter(function (id) { return !!BY[id].l.exam === exam; }); return [a.filter(function (id) { return done[id]; }).length, a.length]; }
+  var les = ticked(false), ex = ticked(true), late = 0, rows = [], sum = 0, plan = 0, i, was = document.querySelector('.log'), kids, log;
   Object.keys(PLAN.info).forEach(function (c) { late += PLAN.info[c].behind; });
   for (i = 0; i < 7; i++) (function (s) {
     if (!PLAN.days[s]) return;
@@ -703,9 +748,10 @@ function drawProgress(m) {
     rows.push(el('li', 'small', [el('span', '', short(s)), meter(ms, want), el('span', ms ? '' : 'muted', time(ms) + ' of ' + time(want))]));
   })(add(m, i));
   kids = [el('h2', '', 'Your progress'),
-    el('p', '', n + ' of ' + all.length + ' lessons done. ' + (TODAY <= START ? '' : late ? 'You are ' + count(late, 'lesson') + ' behind the plan.' : 'You are on track.')),
+    el('p', '', les[0] + ' of ' + les[1] + ' lessons done. ' + (TODAY <= START || TODAY >= EXAMS ? '' : late ? 'You are ' + count(late, 'lesson') + ' behind the plan.' : 'You are on track.')),
+    TODAY >= EXAMS || ex[0] ? el('p', '', ex[0] + ' of ' + ex[1] + ' exam revision blocks done.') : null,
     el('p', 'muted', (m === monday(TODAY) ? 'This week: ' : 'Week of ' + words(m) + ': ') + time(sum) + ' studied of ' + time(plan) + ' planned.'),
-    el('ul', 'times', rows)];
+    el('ul', 'times', rows)].filter(Boolean);
   if (T.log.length) {
     log = el('details', 'log', [el('summary', '', 'Every time you studied (' + T.log.length + ')'), el('ul', '', T.log.map(function (x, k) {
       var a = new Date(x.from), b = new Date(x.to), rm = button('Remove', 'small', function () {
@@ -740,7 +786,8 @@ function drawAll() {
   var was = {}; document.querySelectorAll('#all details').forEach(function (d) { was[d.dataset.c] = d.open; });
   $('all').replaceChildren.apply($('all'), Object.keys(COURSES).map(function (c) {
     var ls = LESSONS[c], n = ls.filter(function (l) { return done[l.id]; }).length, box = el('details'), rows = el('div');
-    ls.forEach(function (l) {
+    ls.concat(AGAIN[c]).forEach(function (l) {
+      if (l === AGAIN[c][0]) rows.append(el('p', 'muted small', 'Once more in the exam weeks'));
       var i = el('input'), at = PLAN.info[c].where[l.id], lab; i.type = 'checkbox'; i.checked = !!done[l.id];
       i.addEventListener('change', function () { finish(l.id, i.checked); draw(); var again = $('t-' + l.id); if (again) again.focus(); }); i.id = 't-' + l.id;
       lab = el('label', '', [i, el('span', '', l.title), el('span', 'muted small', done[l.id] ? 'Done' : at ? DAYS[day(at).getDay()].slice(0, 3) + ' ' + day(at).getDate() + ' ' + MONTHS[day(at).getMonth()].slice(0, 3) : 'No room')]);
@@ -757,7 +804,7 @@ function draw() {
   if (t !== TODAY) { TODAY = t; shown = TODAY < START ? START : TODAY > LAST_DAY ? LAST_DAY : TODAY; open = {}; }
   PLAN = makePlan(); while (check()) PLAN = makePlan();
   left = gap(TODAY, EXAMS);
-  $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : 'Exams have started. Good luck.';
+  $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : TODAY <= LAST_DAY ? 'Exam weeks: ' + (TODAY === LAST_DAY ? 'today is the last day' : count(gap(TODAY, LAST_DAY), 'day') + ' left, until Friday 12 February') + '. Good luck.' : 'The exam weeks are over. Well done.';
   if (!LOCAL) $('note').textContent = 'Ticks and study times are saved on this phone or computer only. Links to files work only on your computer.';
   drawAlert(); drawWeek(); drawDay(); drawAll(); drawBar();
 }
