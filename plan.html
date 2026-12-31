@@ -25,6 +25,7 @@ button,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid 
 button:hover,.btn:hover{border-color:var(--muted)}
 .warn,.good{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:14px}
 .good{background:var(--goodbg);border-color:var(--goodline)}
+body.syncing main>*{display:none}body.syncing main>section:last-child{display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 
 /* the week: one button per day */
@@ -61,7 +62,7 @@ button:hover,.btn:hover{border-color:var(--muted)}
 .step li::marker{color:var(--muted)}
 .body button{font-weight:600}
 .body>button{margin-top:10px}
-.body .go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.body .go,.syncing .go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .body>.row{margin:12px 0 4px}
 .how{margin-top:16px}
 .mark{font-size:.875rem;color:var(--muted);white-space:nowrap}
@@ -113,6 +114,7 @@ html:has(.timing){scroll-padding-bottom:110px}
 <main>
   <header><h1>Study plan</h1><a class="btn" href="index.html">All courses</a></header>
   <p class="muted" id="count"></p>
+  <div id="sync"></div>
   <div id="alert"></div>
   <div class="week"><button id="prev" aria-label="Previous week">‹</button><div class="days" id="days"></div><button id="next" aria-label="Next week">›</button></div>
   <section id="day" aria-live="polite"></section>
@@ -125,6 +127,7 @@ html:has(.timing){scroll-padding-bottom:110px}
 </main>
 <div class="bar" id="bar" role="region" aria-label="Study timer" hidden></div>
 
+<script src="sync.js"></script>
 <script>
 /* ------------------------------------------------------------------
    YOUR TIMETABLE. Change this part if your week changes.
@@ -398,7 +401,7 @@ Object.keys(LESSONS).forEach(function (c) {
   LESSONS[c].filter(function (l) { return l.revise; }).forEach(function (l) { AGAIN[c].push({ id: 'x-' + l.id, exam: true, revise: true, again: l.id, title: l.title, practise: l.practise, check: l.check }); });
 });
 AGAIN.lit[0].title = 'Every poem, and the poetic devices';
-AGAIN.lit[0].practise = [['Sample Questions', '#sample'], ['Class Exercise', '#exercise'], 'To answer a quiz again from the start, press “Reset all” in it. The ticks in this plan stay.'];
+AGAIN.lit[0].practise = [['Sample Questions', '#sample'], ['Class Exercise', '#exercise'], 'To answer a quiz again from the start, press “Reset all” in it, here and online: a sync brings back answers that one copy still has. The ticks in this plan stay.'];
 
 /* ---------- dates ---------- */
 var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -422,7 +425,7 @@ function tick(id, on, date) { load(); if (on) done[id] = date || TODAY; else del
 /* ------------------------------------------------------------------
    WHAT YOU PASSED. Each course site saves your results in this browser under its
    own name, and all the sites share one web address, so this page can read them.
-   It only reads them, never writes. If a site changes how it saves, change its part here.
+   It only reads them. Only a sync writes them (sync.js). If a site changes how it saves, change its part here.
    look(course, link) says what is saved about one link of a lesson:
      null                                 nothing, so this page cannot know
      { ok: true, say: 'passed' }          an exercise
@@ -586,7 +589,7 @@ function makePlan() {
 
 /* ---------- page ---------- */
 var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // the CS2 folder is next to this page
-var TODAY, PLAN, shown, open = {};
+var TODAY, PLAN, shown, unfolded = {};
 function $(id) { return document.getElementById(id); }
 function el(tag, cls, kids) {
   var e = document.createElement(tag); if (cls) e.className = cls;
@@ -650,10 +653,10 @@ function drawBlock(b, date, opened) {
   steps(b, LESSONS[b.course][i - 1]).forEach(function (s) { body.append(s); });
   if (!is) body.append(el('p', 'muted small how', how(b.course, l)));
   btn = el('button', '', is ? 'Not done after all' : 'I finished this');
-  btn.addEventListener('click', function () { finish(l.id, !is); open = {}; draw(); var n = document.querySelector('#day details[open] summary') || document.querySelector('#day h2'); if (n) n.focus({ preventScroll: true }); });
+  btn.addEventListener('click', function () { finish(l.id, !is); unfolded = {}; draw(); var n = document.querySelector('#day details[open] summary') || document.querySelector('#day h2'); if (n) n.focus({ preventScroll: true }); });
   body.append(btn); box.append(sum, body);
   body.addEventListener('click', function (e) { if (e.target.closest('a')) { loadT(); T.went[l.id] = TODAY; saveT(); } });
-  box.addEventListener('toggle', function () { open[l.id] = box.open; if (!done[l.id]) sum.lastChild.textContent = box.open ? '' : 'Open'; });
+  box.addEventListener('toggle', function () { unfolded[l.id] = box.open; if (!done[l.id]) sum.lastChild.textContent = box.open ? '' : 'Open'; });
   return box;
 }
 function drawDay() {
@@ -663,7 +666,7 @@ function drawDay() {
   real.forEach(function (b) { if (!first && !done[b.lesson.id]) first = b.lesson.id; });
   kids = [h, el('p', 'muted', shown >= TODAY && real.length && n === real.length ? 'All ' + count(n, 'block') + ' done. Rest.' : hours(total) + ' in ' + count(blocks.length, 'block') + ', ' + n + ' done' + (studied(shown) >= 6e4 ? ', ' + time(studied(shown)) + ' studied' : '') + (shown === TODAY && n < real.length ? '. Start with the open one.' : '.'))];
   if (shown >= EXAMS) kids.push(el('p', 'muted small', 'Exam weeks: the dates of your exams are not in this plan yet. If you write a course today or tomorrow, study that one instead.'));
-  blocks.forEach(function (b) { var id = b.lesson && b.lesson.id; kids.push(drawBlock(b, shown, id in open ? open[id] : id === first && shown >= TODAY)); });
+  blocks.forEach(function (b) { var id = b.lesson && b.lesson.id; kids.push(drawBlock(b, shown, id in open ? unfolded[id] : id === first && shown >= TODAY)); });
   $('day').replaceChildren.apply($('day'), kids);
 }
 function monday(s) { return add(s, -((day(s).getDay() + 6) % 7)); }
@@ -675,14 +678,14 @@ function drawWeek() {
     if (blocks) { n = blocks.filter(function (x) { return x.lesson && done[x.lesson.id]; }).length; b.append(el('span', '', n + '/' + blocks.length)); b.setAttribute('aria-label', words(s) + ', ' + n + ' of ' + blocks.length + ' blocks done' + (s === TODAY ? ', today' : '') + (s >= EXAMS ? ', exam weeks' : '')); }
     else { b.disabled = true; b.append(el('span', '', '–')); }
     b.setAttribute('aria-pressed', s === shown);
-    b.addEventListener('click', function () { shown = s; open = {}; drawWeek(); drawDay(); document.querySelector('.day[aria-pressed=true]').focus(); });
+    b.addEventListener('click', function () { shown = s; unfolded = {}; drawWeek(); drawDay(); document.querySelector('.day[aria-pressed=true]').focus(); });
     kids.push(b);
   })(add(m, i));
   $('days').replaceChildren.apply($('days'), kids);
   $('prev').disabled = m <= START; $('next').disabled = add(m, 7) > LAST_DAY;
   drawProgress(m);
 }
-function turn(n) { var s = add(monday(shown), 7 * n); shown = s < START ? START : s > LAST_DAY ? LAST_DAY : s; if (monday(TODAY) === monday(shown) && PLAN.days[TODAY]) shown = TODAY; open = {}; drawWeek(); drawDay(); }
+function turn(n) { var s = add(monday(shown), 7 * n); shown = s < START ? START : s > LAST_DAY ? LAST_DAY : s; if (monday(TODAY) === monday(shown) && PLAN.days[TODAY]) shown = TODAY; unfolded = {}; drawWeek(); drawDay(); }
 $('prev').addEventListener('click', function () { turn(-1); });
 $('next').addEventListener('click', function () { turn(1); });
 
@@ -800,20 +803,21 @@ function drawAll() {
   }));
 }
 function draw() {
+  if (Sync.popup) return;   // the small sync window shows no plan
   var t = now(), left; load(); loadT(); readSites();
-  if (t !== TODAY) { TODAY = t; shown = TODAY < START ? START : TODAY > LAST_DAY ? LAST_DAY : TODAY; open = {}; }
+  if (t !== TODAY) { TODAY = t; shown = TODAY < START ? START : TODAY > LAST_DAY ? LAST_DAY : TODAY; unfolded = {}; }
   PLAN = makePlan(); while (check()) PLAN = makePlan();
   left = gap(TODAY, EXAMS);
   $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : TODAY <= LAST_DAY ? 'Exam weeks: ' + (TODAY === LAST_DAY ? 'today is the last day' : count(gap(TODAY, LAST_DAY), 'day') + ' left, until Friday 12 February') + '. Good luck.' : 'The exam weeks are over. Well done.';
-  if (!LOCAL) $('note').textContent = 'Ticks and study times are saved on this phone or computer only. Links to files work only on your computer.';
-  drawAlert(); drawWeek(); drawDay(); drawAll(); drawBar();
+  if (!LOCAL) $('note').textContent = 'Ticks and study times are saved in this browser only. To bring in what you did in the copy on your computer, open that copy and press “Sync with online”. Links to files work only there.';
+  drawAlert(); drawWeek(); drawDay(); drawAll(); drawBar(); Sync.draw();
 }
 // Come back to the page, or leave it open past midnight: show the right day and the newest results.
 window.addEventListener('pageshow', draw);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && (now() !== TODAY || raw() !== RAW)) draw(); });
 // A test passed in another tab shows here at once.
 var soon; window.addEventListener('storage', function () { clearTimeout(soon); soon = setTimeout(function () { if (raw() !== RAW) draw(); }, 300); });
-draw();
+if (Sync.popup) Sync.serve(); else { window.addEventListener('message', Sync.heard); draw(); }
 </script>
 </body>
 </html>

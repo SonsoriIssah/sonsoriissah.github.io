@@ -148,7 +148,7 @@ function draw() {
 var waiting = COURSES.filter(function (c) { return !address(c); });
 $('waitingBox').hidden = !waiting.length;
 waiting.forEach(function (c) { var li = el('li'); li.append(el('b', '', c.code), el('span', 'muted', c.name)); $('waiting').append(li); });
-if (LOCAL) $('note').textContent = 'These are the copies on this computer. Answers you give here are saved separately from the online sites.';
+if (LOCAL) $('note').textContent = 'These are the copies on this computer. To bring your work here and online together, open What to learn today and press “Sync with online”.';
 $('keys').textContent = 'Click a course, or press its number.';
 
 document.addEventListener('keydown', function (e) {
