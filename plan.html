@@ -25,6 +25,10 @@ button,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid 
 button:hover,.btn:hover{border-color:var(--muted)}
 .warn,.good{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:14px}
 .good{background:var(--goodbg);border-color:var(--goodline)}
+#sync p.good,#sync p.warn{margin-bottom:0}
+.device{display:flex;flex-wrap:wrap;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}.device>div,.device>form{flex:1 1 280px;min-width:0}.device p{margin:0 0 8px}
+.qr{width:216px;height:216px;background:#fff;border-radius:6px;flex:none}.qr path{fill:#000}.code-text{font-family:ui-monospace,Consolas,monospace;font-size:1.1rem;font-weight:600;letter-spacing:.04em}
+.device input{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--muted);border-radius:9px;padding:10px 12px;margin:6px 0 8px;min-height:44px}
 body.syncing main>*{display:none}body.syncing main>section:last-child{display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 
@@ -62,7 +66,7 @@ body.syncing main>*{display:none}body.syncing main>section:last-child{display:bl
 .step li::marker{color:var(--muted)}
 .body button{font-weight:600}
 .body>button{margin-top:10px}
-.body .go,.syncing .go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.body .go,.syncing .go,.device .go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .body>.row{margin:12px 0 4px}
 .how{margin-top:16px}
 .mark{font-size:.875rem;color:var(--muted);white-space:nowrap}
@@ -809,7 +813,7 @@ function draw() {
   PLAN = makePlan(); while (check()) PLAN = makePlan();
   left = gap(TODAY, EXAMS);
   $('count').textContent = left > 0 ? count(left, 'day') + ' until exams start, Monday 25 January' : TODAY <= LAST_DAY ? 'Exam weeks: ' + (TODAY === LAST_DAY ? 'today is the last day' : count(gap(TODAY, LAST_DAY), 'day') + ' left, until Friday 12 February') + '. Good luck.' : 'The exam weeks are over. Well done.';
-  if (!LOCAL) $('note').textContent = 'Ticks and study times are saved in this browser only. To bring in what you did in the copy on your computer, open that copy and press “Sync with online”. Links to files work only there.';
+  if (!LOCAL) $('note').textContent = 'Ticks and study times are saved in this browser only. To bring in what you did in the copy on your computer, open that copy and press “Sync with online”. To bring in another device, press “Sync with another device”. Links to files work only there.';
   drawAlert(); drawWeek(); drawDay(); drawAll(); drawBar(); Sync.draw();
 }
 // Come back to the page, or leave it open past midnight: show the right day and the newest results.
@@ -817,7 +821,7 @@ window.addEventListener('pageshow', draw);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && (now() !== TODAY || raw() !== RAW)) draw(); });
 // A test passed in another tab shows here at once.
 var soon; window.addEventListener('storage', function () { clearTimeout(soon); soon = setTimeout(function () { if (raw() !== RAW) draw(); }, 300); });
-if (Sync.popup) Sync.serve(); else { window.addEventListener('message', Sync.heard); draw(); }
+if (Sync.popup) Sync.serve(); else { window.addEventListener('message', Sync.heard); draw(); Sync.start(); }
 </script>
 </body>
 </html>
